@@ -1,0 +1,2034 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SkillAdmin — Learning Platform</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --bg-primary: #ffffff;
+  --bg-secondary: #f7f7f5;
+  --bg-tertiary: #f0efe9;
+  --text-primary: #1a1a18;
+  --text-secondary: #5a5a56;
+  --text-tertiary: #9a9a94;
+  --border-light: rgba(0,0,0,0.08);
+  --border-medium: rgba(0,0,0,0.14);
+  --accent-blue: #185FA5;
+  --accent-blue-light: #E6F1FB;
+  --accent-blue-mid: #B5D4F4;
+  --accent-green: #3B6D11;
+  --accent-green-light: #EAF3DE;
+  --accent-amber: #854F0B;
+  --accent-amber-light: #FAEEDA;
+  --accent-red: #A32D2D;
+  --accent-red-light: #FCEBEB;
+  --accent-gray-light: #F1EFE8;
+  --accent-gray: #5F5E5A;
+  --accent-teal: #0F6E56;
+  --accent-teal-light: #E1F5EE;
+  --accent-purple: #534AB7;
+  --accent-purple-light: #EEEDFE;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --sidebar-width: 220px;
+}
+
+/* DARK MODE */
+body.dark-mode {
+  --bg-primary: #1e1e1e;
+  --bg-secondary: #252525;
+  --bg-tertiary: #181818;
+  --text-primary: #f0efea;
+  --text-secondary: #a0a09a;
+  --text-tertiary: #606058;
+  --border-light: rgba(255,255,255,0.07);
+  --border-medium: rgba(255,255,255,0.13);
+  --accent-blue-light: #1a2f45;
+  --accent-green-light: #1a2e10;
+  --accent-amber-light: #2e1e08;
+  --accent-red-light: #2e1010;
+  --accent-purple-light: #1e1a3a;
+  --accent-teal-light: #0d2620;
+}
+
+body {
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  background: var(--bg-tertiary);
+  color: var(--text-primary);
+  height: 100vh;
+  overflow: hidden;
+  display: flex;
+  transition: background 0.3s, color 0.3s;
+}
+
+.sidebar { width: var(--sidebar-width); min-width: var(--sidebar-width); background: var(--bg-primary); border-right: 0.5px solid var(--border-light); display: flex; flex-direction: column; height: 100vh; transition: background 0.3s; }
+.logo { padding: 20px 18px 16px; border-bottom: 0.5px solid var(--border-light); }
+.logo-title { font-size: 14px; font-weight: 600; color: var(--text-primary); letter-spacing: -0.3px; }
+.logo-sub { font-size: 11px; color: var(--text-tertiary); margin-top: 2px; }
+.nav { flex: 1; padding: 10px 0; overflow-y: auto; }
+.nav-group { margin-bottom: 4px; }
+.nav-label { font-size: 10px; font-weight: 600; color: var(--text-tertiary); padding: 8px 18px 4px; letter-spacing: 0.7px; text-transform: uppercase; }
+.nav-item { display: flex; align-items: center; gap: 9px; padding: 8px 18px; font-size: 13px; color: var(--text-secondary); cursor: pointer; transition: background 0.12s, color 0.12s; user-select: none; }
+.nav-item:hover { background: var(--bg-secondary); color: var(--text-primary); }
+.nav-item.active { background: var(--accent-blue-light); color: var(--accent-blue); font-weight: 500; }
+.nav-icon { width: 15px; height: 15px; flex-shrink: 0; opacity: 0.75; }
+.nav-item.active .nav-icon { opacity: 1; }
+.nav-badge { margin-left: auto; font-size: 10px; background: #E24B4A; color: #fff; border-radius: 20px; padding: 1px 6px; font-weight: 600; }
+.sidebar-footer { padding: 14px 18px; border-top: 0.5px solid var(--border-light); display: flex; align-items: center; justify-content: space-between; }
+.avatar { width: 30px; height: 30px; border-radius: 50%; background: var(--accent-blue-light); display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 600; color: var(--accent-blue); flex-shrink: 0; }
+.avatar-name { font-size: 12px; font-weight: 500; color: var(--text-primary); }
+.avatar-role { font-size: 11px; color: var(--text-tertiary); }
+.main { flex: 1; display: flex; flex-direction: column; overflow: hidden; min-width: 0; position: relative; }
+.topbar { background: var(--bg-primary); border-bottom: 0.5px solid var(--border-light); padding: 0 24px; height: 52px; display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; transition: background 0.3s; }
+.topbar-title { font-size: 15px; font-weight: 600; color: var(--text-primary); }
+.topbar-actions { display: flex; align-items: center; gap: 10px; }
+.btn { font-size: 12px; padding: 6px 14px; border-radius: var(--radius-md); border: 0.5px solid var(--border-medium); background: var(--bg-primary); color: var(--text-primary); cursor: pointer; font-family: inherit; transition: background 0.12s, transform 0.1s; font-weight: 500; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+.btn:hover { background: var(--bg-secondary); transform: translateY(-1px); }
+.btn:active { transform: translateY(0); }
+.btn-primary { background: var(--accent-blue); color: #fff; border-color: var(--accent-blue); }
+.btn-primary:hover { background: #0C447C; }
+.btn-success { background: var(--accent-green); color: #fff; border-color: var(--accent-green); }
+.btn-success:hover { background: #2a5009; }
+.btn-danger { background: var(--accent-red-light); color: var(--accent-red); border-color: var(--accent-red-light); }
+.btn-danger:hover { background: var(--accent-red); color: #fff; border-color: var(--accent-red); }
+.btn-tiny { font-size: 10px; padding: 3px 9px; border-radius: var(--radius-md); border: 0.5px solid var(--accent-blue); background: transparent; color: var(--accent-blue); cursor: pointer; font-family: inherit; transition: background 0.12s; }
+.btn-tiny:hover { background: var(--accent-blue-light); }
+.content { flex: 1; overflow-y: auto; padding: 22px 24px; position: relative; }
+.card { background: var(--bg-primary); border: 0.5px solid var(--border-light); border-radius: var(--radius-lg); padding: 16px 18px; margin-bottom: 16px; transition: background 0.3s; }
+.card.active-template { border: 2px solid var(--accent-green) !important; box-shadow: 0 0 0 3px var(--accent-green-light); }
+.card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+.card-title { font-size: 13px; font-weight: 600; color: var(--text-primary); display: flex; align-items: center; gap: 8px; }
+.card-link { font-size: 11px; color: var(--accent-blue); cursor: pointer; }
+.card-link:hover { text-decoration: underline; }
+.metrics-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 22px; }
+.row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+.section-full { margin-bottom: 16px; }
+.metric-card { background: var(--bg-primary); border: 0.5px solid var(--border-light); border-radius: var(--radius-md); padding: 14px 16px; transition: background 0.3s; }
+.metric-label { font-size: 11px; color: var(--text-tertiary); margin-bottom: 6px; }
+.metric-value { font-size: 22px; font-weight: 600; color: var(--text-primary); line-height: 1; }
+.badge { display: inline-flex; align-items: center; font-size: 10px; padding: 2px 7px; border-radius: 20px; font-weight: 600; }
+.badge-green { background: var(--accent-green-light); color: var(--accent-green); }
+.badge-amber { background: var(--accent-amber-light); color: var(--accent-amber); }
+.badge-red { background: var(--accent-red-light); color: var(--accent-red); }
+.badge-blue { background: var(--accent-blue-light); color: var(--accent-blue); }
+.data-row { display: flex; align-items: center; gap: 10px; padding: 7px 0; border-bottom: 0.5px solid var(--border-light); }
+.data-row:last-child { border-bottom: none; }
+.mini-avatar { width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 600; flex-shrink: 0; }
+.item-name { font-size: 12px; font-weight: 500; color: var(--text-primary); }
+.item-sub { font-size: 11px; color: var(--text-tertiary); }
+.progress-bar { height: 4px; background: var(--bg-secondary); border-radius: 2px; overflow: hidden; width: 70px; }
+.progress-fill { height: 100%; border-radius: 2px; }
+.prog-val { font-size: 11px; color: var(--text-secondary); width: 32px; text-align: right; }
+.tabs { display: flex; border-bottom: 0.5px solid var(--border-light); margin-bottom: 14px; gap: 8px; flex-wrap: wrap; }
+.tab { font-size: 12px; padding: 7px 16px; color: var(--text-secondary); cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -0.5px; transition: color 0.12s; white-space: nowrap; }
+.tab.active { color: var(--accent-blue); border-bottom-color: var(--accent-blue); font-weight: 500; }
+.data-table { width: 100%; font-size: 12px; border-collapse: collapse; }
+.data-table th { text-align: left; padding: 6px 0; font-weight: 500; color: var(--text-secondary); font-size: 11px; }
+.data-table td { padding: 9px 0; vertical-align: middle; border-bottom: 0.5px solid var(--border-light); }
+
+.mgmt-form { margin-top: 10px; }
+.input-group { margin-bottom: 12px; width: 100%; }
+.input-label { font-size: 11px; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px; display: block; }
+input[type="text"], input[type="url"], input[type="file"], input[type="number"], input[type="email"], select, textarea {
+  width: 100%; font-family: inherit; font-size: 12px; border: 0.5px solid var(--border-medium);
+  border-radius: var(--radius-md); padding: 8px 10px; background: var(--bg-primary);
+  color: var(--text-primary); outline: none; transition: border 0.2s, background 0.3s;
+}
+input[type="text"]:focus, input[type="email"]:focus, select:focus, textarea:focus { border-color: var(--accent-blue); }
+input[type="range"] { width: 100%; margin-top: 5px; }
+.btn-submit { margin-top: 8px; width: 100%; }
+
+.section { display: none; }
+.section.active { display: block; }
+
+.settings-header-sticky { position: sticky; top: -22px; background: var(--bg-tertiary); display: flex; justify-content: space-between; align-items: center; padding: 16px 0; margin-bottom: 16px; border-bottom: 1px solid var(--border-light); z-index: 10; margin-top: -22px; }
+.settings-title { font-size: 16px; font-weight: 600; }
+
+.toggle-wrapper { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 0.5px solid var(--border-light); }
+.toggle-wrapper:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+.toggle-text .toggle-title { font-size: 12px; font-weight: 500; color: var(--text-primary); margin-bottom: 2px; }
+.toggle-text .toggle-desc { font-size: 10px; color: var(--text-tertiary); }
+.switch { position: relative; display: inline-block; width: 36px; height: 20px; flex-shrink: 0; }
+.switch input { opacity: 0; width: 0; height: 0; }
+.slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: var(--border-medium); transition: .2s; border-radius: 20px; }
+.slider:before { position: absolute; content: ""; height: 14px; width: 14px; left: 3px; bottom: 3px; background-color: white; transition: .2s; border-radius: 50%; }
+input:checked + .slider { background-color: var(--accent-green); }
+input:checked + .slider:before { transform: translateX(16px); }
+
+/* TOAST */
+.toast { visibility: hidden; min-width: 260px; background-color: var(--text-primary); color: var(--bg-primary); text-align: left; border-radius: var(--radius-md); padding: 12px 16px; position: fixed; z-index: 2000; right: 24px; bottom: 30px; font-size: 13px; font-weight: 500; box-shadow: 0 8px 24px rgba(0,0,0,0.2); opacity: 0; transform: translateY(10px); transition: opacity 0.3s, transform 0.3s, visibility 0.3s; display: flex; align-items: center; gap: 10px; }
+.toast.show { visibility: visible; opacity: 1; transform: translateY(0); }
+.toast.toast-error { background-color: var(--accent-red); }
+.toast.toast-success { background-color: var(--accent-green); }
+
+/* SIDE PANEL */
+.side-panel { position: fixed; top: 0; right: -420px; width: 420px; height: 100vh; background: var(--bg-primary); box-shadow: -4px 0 24px rgba(0,0,0,0.08); border-left: 0.5px solid var(--border-light); z-index: 999; transition: right 0.3s cubic-bezier(0.16, 1, 0.3, 1); display: flex; flex-direction: column; overflow: hidden; }
+.side-panel.open { right: 0; }
+.panel-header { padding: 20px 24px; border-bottom: 0.5px solid var(--border-light); display: flex; justify-content: space-between; align-items: center; }
+.panel-body { flex: 1; overflow-y: auto; padding: 24px; }
+.panel-section { margin-bottom: 24px; padding-bottom: 18px; border-bottom: 0.5px solid var(--border-light); }
+.panel-section:last-child { border-bottom: none; margin-bottom: 0; }
+.panel-sec-title { font-size: 11px; text-transform: uppercase; font-weight: 700; color: var(--text-tertiary); letter-spacing: 0.5px; margin-bottom: 12px; }
+.grid-info { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 16px; }
+.info-label { font-size: 11px; color: var(--text-tertiary); margin-bottom: 2px; }
+.info-val { font-size: 12px; font-weight: 500; color: var(--text-primary); }
+.panel-overlay { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.15); backdrop-filter: blur(1px); z-index: 998; display: none; }
+.panel-overlay.show { display: block; }
+
+/* MODAL */
+.modal-overlay { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.4); backdrop-filter: blur(3px); z-index: 3000; display: flex; align-items: center; justify-content: center; opacity: 0; visibility: hidden; transition: opacity 0.25s, visibility 0.25s; }
+.modal-overlay.open { opacity: 1; visibility: visible; }
+.modal { background: var(--bg-primary); border-radius: var(--radius-lg); width: 90%; max-width: 760px; max-height: 90vh; overflow-y: auto; box-shadow: 0 24px 64px rgba(0,0,0,0.2); transform: translateY(20px) scale(0.97); transition: transform 0.25s; }
+.modal-overlay.open .modal { transform: translateY(0) scale(1); }
+.modal-lg { max-width: 900px; }
+.modal-header { padding: 20px 24px; border-bottom: 0.5px solid var(--border-light); display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; background: var(--bg-primary); z-index: 1; }
+.modal-title { font-size: 14px; font-weight: 600; color: var(--text-primary); }
+.modal-body { padding: 24px; }
+.modal-footer { padding: 16px 24px; border-top: 0.5px solid var(--border-light); display: flex; justify-content: flex-end; gap: 10px; position: sticky; bottom: 0; background: var(--bg-primary); }
+
+/* CERTIFICATE PREVIEW STYLES */
+.cert-preview-wrap { background: #f0ede4; padding: 24px; border-radius: var(--radius-md); }
+.cert-preview { width: 100%; aspect-ratio: 1.414; border-radius: var(--radius-md); position: relative; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 40px; font-family: Georgia, serif; background: white; box-shadow: 0 8px 32px rgba(0,0,0,0.15); }
+.cert-preview.template-professional { background: linear-gradient(135deg, #faf8f3 0%, #fff 50%, #f5f0e8 100%); border: 3px solid #c9a84c; }
+.cert-preview.template-modern { background: linear-gradient(160deg, #1a1a2e 0%, #16213e 40%, #0f3460 100%); color: white; }
+.cert-preview.template-classic { background: radial-gradient(ellipse at center, #fffdf5 0%, #f8f3e3 100%); border: 4px double #8b6914; }
+.cert-border { position: absolute; inset: 10px; border: 1.5px solid rgba(0,0,0,0.12); border-radius: var(--radius-md); pointer-events: none; }
+.cert-logo-area { width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 700; margin-bottom: 16px; }
+.cert-divider { width: 80px; height: 2px; margin: 12px auto; }
+.cert-qr { position: absolute; bottom: 20px; right: 20px; width: 56px; height: 56px; }
+.cert-seal { position: absolute; bottom: 16px; left: 20px; width: 64px; height: 64px; border-radius: 50%; border: 2px solid; display: flex; align-items: center; justify-content: center; font-size: 8px; font-weight: 700; text-align: center; line-height: 1.2; }
+
+/* DRAG & DROP UPLOAD */
+.drop-zone { border: 2px dashed var(--accent-blue); border-radius: var(--radius-lg); padding: 40px 24px; text-align: center; cursor: pointer; transition: background 0.2s, border-color 0.2s; background: var(--accent-blue-light); }
+.drop-zone.dragging { background: var(--accent-blue-mid); border-color: var(--accent-blue); }
+.drop-zone:hover { background: var(--accent-blue-light); }
+
+/* ANALYTICS CARDS */
+.analytics-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 16px; }
+.analytics-card { background: var(--bg-primary); border: 0.5px solid var(--border-light); border-radius: var(--radius-md); padding: 14px 16px; position: relative; overflow: hidden; }
+.analytics-bar { position: absolute; bottom: 0; left: 0; right: 0; height: 3px; }
+
+/* SPINNER */
+.spinner { display: inline-block; width: 16px; height: 16px; border: 2px solid rgba(255,255,255,0.3); border-top-color: #fff; border-radius: 50%; animation: spin 0.7s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* EMPTY STATE */
+.empty-state { text-align: center; padding: 48px 24px; color: var(--text-tertiary); }
+.empty-state svg { margin-bottom: 12px; opacity: 0.4; }
+.empty-state p { font-size: 13px; }
+
+/* PAGINATION */
+.pagination { display: flex; align-items: center; gap: 6px; justify-content: center; margin-top: 16px; }
+.page-btn { width: 28px; height: 28px; border-radius: var(--radius-sm); border: 0.5px solid var(--border-medium); background: var(--bg-primary); color: var(--text-secondary); cursor: pointer; font-size: 11px; display: flex; align-items: center; justify-content: center; transition: background 0.12s; }
+.page-btn.active { background: var(--accent-blue); color: #fff; border-color: var(--accent-blue); }
+.page-btn:hover:not(.active) { background: var(--bg-secondary); }
+
+/* LOADING OVERLAY */
+.loading-overlay { position: absolute; inset: 0; background: rgba(255,255,255,0.7); backdrop-filter: blur(2px); display: flex; align-items: center; justify-content: center; z-index: 100; border-radius: var(--radius-lg); }
+.loading-overlay.hidden { display: none; }
+
+/* COLOR PICKER SWATCH */
+.color-swatch { display: inline-block; width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--border-medium); cursor: pointer; }
+
+/* CERT TEMPLATE CARD */
+.template-card { border: 0.5px solid var(--border-light); border-radius: var(--radius-lg); padding: 16px; cursor: pointer; transition: border-color 0.2s, box-shadow 0.2s; background: var(--bg-primary); }
+.template-card.selected { border: 2px solid var(--accent-blue); box-shadow: 0 0 0 3px var(--accent-blue-light); }
+.template-card.default-active { border: 2px solid var(--accent-green); box-shadow: 0 0 0 3px var(--accent-green-light); }
+.template-thumb { height: 120px; border-radius: var(--radius-md); display: flex; align-items: center; justify-content: center; margin-bottom: 12px; position: relative; overflow: hidden; }
+
+/* RECENTLY ISSUED */
+.recent-cert-item { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 0.5px solid var(--border-light); animation: slideIn 0.3s ease; }
+@keyframes slideIn { from { opacity: 0; transform: translateX(-10px); } to { opacity: 1; transform: translateX(0); } }
+
+/* DARK MODE TOGGLE BUTTON */
+.dark-toggle { background: transparent; border: 0.5px solid var(--border-medium); border-radius: var(--radius-sm); padding: 6px 8px; cursor: pointer; color: var(--text-secondary); display: flex; align-items: center; }
+
+/* FILTER ROW */
+.filter-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 12px; }
+.filter-row input, .filter-row select { flex: 1; min-width: 120px; max-width: 200px; }
+
+/* CSV EXPORT BTN */
+.export-btn { font-size: 11px; padding: 4px 10px; }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- PANEL OVERLAY -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<div class="panel-overlay" id="panel-overlay" onclick="closeStudentPanel()"></div>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- STUDENT SIDE PANEL -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<aside class="side-panel" id="student-panel">
+  <div class="panel-header">
+    <div style="display:flex;align-items:center;gap:10px">
+      <div class="avatar" id="p-avatar" style="width:36px;height:36px;font-size:13px">JD</div>
+      <div>
+        <h3 class="logo-title" id="p-name" style="font-size:15px">Student Profile</h3>
+        <span class="badge" id="p-status-badge">Active</span>
+      </div>
+    </div>
+    <button class="btn btn-tiny" onclick="closeStudentPanel()" style="padding:6px 10px;border-color:var(--border-medium);color:var(--text-secondary)">✕ Close</button>
+  </div>
+  <div class="panel-body">
+    <div class="panel-section">
+      <div class="panel-sec-title">Student Profile</div>
+      <div class="grid-info">
+        <div><div class="info-label">Full Name</div><div class="info-val" id="p-fullname">Jane Doe</div></div>
+        <div><div class="info-label">Email Address</div><div class="info-val" id="p-email" style="word-break:break-all">jane@example.com</div></div>
+        <div><div class="info-label">Account Status</div><div class="info-val" id="p-status-text">Active</div></div>
+        <div><div class="info-label">Joined Date</div><div class="info-val" id="p-joined">Feb 14, 2026</div></div>
+      </div>
+    </div>
+    <div class="panel-section">
+      <div class="panel-sec-title">Course Progress</div>
+      <div style="background:var(--bg-secondary);padding:12px;border-radius:var(--radius-md)">
+        <div class="item-name" id="p-course-title">Python Basics</div>
+        <div style="display:flex;align-items:center;justify-content:space-between;margin:8px 0 4px 0">
+          <span class="info-label" style="margin-bottom:0">Progress</span>
+          <span class="item-name" id="p-progress-text" style="font-size:11px">75%</span>
+        </div>
+        <div class="progress-bar" style="width:100%;height:6px;background:var(--bg-tertiary)">
+          <div class="progress-fill" id="p-progress-fill" style="width:75%;background:var(--accent-blue)"></div>
+        </div>
+        <div class="item-sub" id="p-completed-lessons" style="margin-top:8px;font-size:10px">• Completed 6 of 8 lessons</div>
+      </div>
+    </div>
+    <div class="panel-section">
+      <div class="panel-sec-title">Tests & Assessments</div>
+      <div class="grid-info" style="margin-bottom:12px">
+        <div style="background:var(--bg-secondary);padding:10px;border-radius:var(--radius-md);text-align:center">
+          <div class="info-label">Pre-test Score</div>
+          <div class="metric-value" id="p-pre-test" style="font-size:18px;margin-top:4px;color:var(--accent-gray)">60%</div>
+        </div>
+        <div style="background:var(--bg-secondary);padding:10px;border-radius:var(--radius-md);text-align:center">
+          <div class="info-label">Post-test Score</div>
+          <div class="metric-value" id="p-post-test" style="font-size:18px;margin-top:4px;color:var(--accent-green)">85%</div>
+        </div>
+      </div>
+      <div><div class="info-label">Attempt History</div><div class="item-sub" id="p-attempts" style="line-height:1.4"></div></div>
+    </div>
+    <div class="panel-section">
+      <div class="panel-sec-title">Certificates</div>
+      <div id="p-cert-container" style="background:var(--bg-secondary);padding:12px;border-radius:var(--radius-md);display:flex;align-items:center;justify-content:space-between">
+        <div>
+          <div class="item-name" style="font-size:11px" id="p-cert-status">Eligible</div>
+          <div class="item-sub" id="p-cert-id" style="font-family:monospace">ID: PENDING</div>
+        </div>
+        <button class="btn btn-tiny" id="p-cert-action">Issue Certificate</button>
+      </div>
+    </div>
+    <div class="panel-section">
+      <div class="panel-sec-title">Learning Activity Log</div>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <div style="display:flex;justify-content:space-between"><span class="info-label">Last Login:</span><span class="info-val" id="p-last-login">—</span></div>
+        <div style="display:flex;justify-content:space-between"><span class="info-label">Total Hours:</span><span class="info-val" id="p-time-spent">—</span></div>
+        <div style="display:flex;justify-content:space-between"><span class="info-label">Steps Completed:</span><span class="info-val" id="p-videos-watched">—</span></div>
+      </div>
+    </div>
+    <div class="panel-section">
+      <div class="panel-sec-title">Admin Controls</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px">
+        <button class="btn" id="p-ctrl-block" onclick="toggleStudentStatus()" style="color:var(--accent-amber);border-color:var(--accent-amber-light)">Block Student</button>
+        <button class="btn" onclick="resetStudentPassword()" style="color:var(--accent-blue);border-color:var(--accent-blue-light)">Reset Password</button>
+      </div>
+      <button class="btn btn-danger" onclick="deleteStudentFromPanel()" style="width:100%">Permanent Delete Record</button>
+    </div>
+  </div>
+</aside>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- MODAL: GENERATE CERTIFICATE -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<div class="modal-overlay" id="modal-generate">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">Generate Certificate</span>
+      <button class="btn btn-tiny" onclick="closeModal('modal-generate')">✕ Close</button>
+    </div>
+    <div class="modal-body">
+      <div class="row">
+        <div class="input-group">
+          <span class="input-label">Student *</span>
+          <select id="gen-student"><option value="">Select student...</option></select>
+        </div>
+        <div class="input-group">
+          <span class="input-label">Course *</span>
+          <select id="gen-course">
+            <option value="">Select course...</option>
+            <option>Advanced Python Patterns</option>
+            <option>Web Development Masterclass</option>
+            <option>UI/UX Design Fundamentals</option>
+            <option>Data Science Essentials</option>
+          </select>
+        </div>
+      </div>
+      <div class="row">
+        <div class="input-group">
+          <span class="input-label">Completion Date *</span>
+          <input type="text" id="gen-date" placeholder="YYYY-MM-DD">
+        </div>
+        <div class="input-group">
+          <span class="input-label">Grade</span>
+          <select id="gen-grade">
+            <option>A+ (Distinction)</option>
+            <option>A (Excellent)</option>
+            <option>B+ (Very Good)</option>
+            <option>B (Good)</option>
+            <option>C (Pass)</option>
+          </select>
+        </div>
+      </div>
+      <div class="row">
+        <div class="input-group">
+          <span class="input-label">Certificate ID (Auto-generated)</span>
+          <input type="text" id="gen-cert-id" readonly style="background:var(--bg-secondary);font-family:monospace;color:var(--accent-blue)">
+        </div>
+        <div class="input-group">
+          <span class="input-label">Template</span>
+          <select id="gen-template">
+            <option value="professional">Standard Professional</option>
+            <option value="modern">Creative Modern</option>
+            <option value="classic">Classic Elegant</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal('modal-generate')">Cancel</button>
+      <button class="btn btn-primary" onclick="submitGenerateCertificate()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="6"/><path d="M5.2 20a7 7 0 0 1 13.6 0"/></svg>
+        Issue Certificate
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- MODAL: CERTIFICATE PREVIEW PDF -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<div class="modal-overlay" id="modal-preview">
+  <div class="modal modal-lg">
+    <div class="modal-header">
+      <span class="modal-title">Certificate Preview</span>
+      <button class="btn btn-tiny" onclick="closeModal('modal-preview')">✕ Close</button>
+    </div>
+    <div class="modal-body">
+      <div class="cert-preview-wrap">
+        <div id="cert-preview-render" class="cert-preview template-professional">
+          <!-- Dynamically rendered -->
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal('modal-preview')">Close</button>
+      <button class="btn btn-primary" onclick="downloadCertPDF()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Download PDF
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- MODAL: EDIT DESIGN -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<div class="modal-overlay" id="modal-edit-design">
+  <div class="modal modal-lg">
+    <div class="modal-header">
+      <span class="modal-title">Edit Certificate Design</span>
+      <button class="btn btn-tiny" onclick="closeModal('modal-edit-design')">✕ Close</button>
+    </div>
+    <div class="modal-body">
+      <div class="row">
+        <div>
+          <div class="input-group"><span class="input-label">Certificate Title</span><input type="text" id="design-title" value="Certificate of Completion"></div>
+          <div class="input-group"><span class="input-label">Subtitle Text</span><input type="text" id="design-subtitle" value="This is to certify that"></div>
+          <div class="input-group"><span class="input-label">Institution Name</span><input type="text" id="design-institution" value="SkillAdmin Learning Platform"></div>
+          <div class="input-group"><span class="input-label">Font Style</span>
+            <select id="design-font">
+              <option value="Georgia, serif">Georgia (Classic Serif)</option>
+              <option value="'Times New Roman', serif">Times New Roman</option>
+              <option value="'Palatino', serif">Palatino</option>
+              <option value="'Trebuchet MS', sans-serif">Trebuchet MS</option>
+            </select>
+          </div>
+          <div class="row" style="margin-bottom:0">
+            <div class="input-group"><span class="input-label">Title Color</span><input type="color" id="design-title-color" value="#8B6914" style="height:36px;padding:2px 4px"></div>
+            <div class="input-group"><span class="input-label">Text Color</span><input type="color" id="design-text-color" value="#333333" style="height:36px;padding:2px 4px"></div>
+          </div>
+          <div class="input-group"><span class="input-label">Upload Logo</span><input type="file" id="design-logo" accept="image/*" onchange="previewDesignLogo(this)"></div>
+          <div class="input-group"><span class="input-label">Upload Signature</span><input type="file" id="design-signature" accept="image/*" onchange="previewDesignSignature(this)"></div>
+          <div class="input-group"><span class="input-label">Add QR Verification Code</span>
+            <label class="switch" style="display:inline-block;margin-top:4px"><input type="checkbox" id="design-qr" checked><span class="slider"></span></label>
+          </div>
+          <div class="input-group"><span class="input-label">Certificate Seal Text</span><input type="text" id="design-seal" value="VERIFIED OFFICIAL"></div>
+        </div>
+        <div>
+          <div class="input-label" style="margin-bottom:8px">Live Preview</div>
+          <div id="design-live-preview" style="background:#f0ede4;padding:16px;border-radius:var(--radius-md)">
+            <div id="design-preview-cert" class="cert-preview template-professional" style="font-size:60%;padding:20px">
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal('modal-edit-design')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveDesignChanges()">Save Design</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- MODAL: VIEW CERTIFICATE DETAILS -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<div class="modal-overlay" id="modal-cert-detail">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">Certificate Details</span>
+      <button class="btn btn-tiny" onclick="closeModal('modal-cert-detail')">✕ Close</button>
+    </div>
+    <div class="modal-body" id="cert-detail-body">
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal('modal-cert-detail')">Close</button>
+      <button class="btn btn-primary" id="cert-detail-download-btn">Download PDF</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- SIDEBAR -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<aside class="sidebar">
+  <div class="logo">
+    <div class="logo-title">SkillAdmin</div>
+    <div class="logo-sub">Learning Platform</div>
+  </div>
+  <nav class="nav">
+    <div class="nav-group">
+      <div class="nav-label">Overview</div>
+      <div class="nav-item active" onclick="showSection('dashboard', this)">
+        <svg class="nav-icon" viewBox="0 0 16 16" fill="none"><rect x="1" y="1" width="6" height="6" rx="1" fill="currentColor"/><rect x="9" y="1" width="6" height="6" rx="1" fill="currentColor"/><rect x="1" y="9" width="6" height="6" rx="1" fill="currentColor"/><rect x="9" y="9" width="6" height="6" rx="1" fill="currentColor"/></svg>
+        Dashboard
+      </div>
+    </div>
+    <div class="nav-group">
+      <div class="nav-label">Management</div>
+      <div class="nav-item" onclick="showSection('students', this)">
+        <svg class="nav-icon" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="5" r="3" fill="currentColor"/><path d="M2 14c0-3.314 2.686-5 6-5s6 1.686 6 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        Students
+      </div>
+      <div class="nav-item" onclick="showSection('courses', this)">
+        <svg class="nav-icon" viewBox="0 0 16 16" fill="none"><rect x="2" y="2" width="12" height="12" rx="2" stroke="currentColor" stroke-width="1.2"/><path d="M5 6h6M5 9h4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+        Courses
+      </div>
+      <div class="nav-item" onclick="showSection('assessments', this)">
+        <svg class="nav-icon" viewBox="0 0 16 16" fill="none"><rect x="2" y="2" width="12" height="12" rx="2" stroke="currentColor" stroke-width="1.2"/><path d="M6 7l1.5 1.5L10 6" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Assessments
+      </div>
+      <div class="nav-item" id="cert-nav-item" onclick="showSection('certifications', this)">
+        <svg class="nav-icon" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="7" r="4" stroke="currentColor" stroke-width="1.2"/><path d="M5 11.5l1 3 2-1.5 2 1.5 1-3" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Certifications
+        <span class="nav-badge" id="cert-badge">0</span>
+      </div>
+    </div>
+    <div class="nav-group">
+      <div class="nav-label">Communication</div>
+      <div class="nav-item" onclick="showSection('announcements', this)">
+        <svg class="nav-icon" viewBox="0 0 16 16" fill="none"><path d="M2 5a2 2 0 012-2h8a2 2 0 012 2v5a2 2 0 01-2 2H6l-3 2V5z" stroke="currentColor" stroke-width="1.2"/></svg>
+        Announcements
+      </div>
+      <div class="nav-item" onclick="showSection('feedback', this)">
+        <svg class="nav-icon" viewBox="0 0 16 16" fill="none"><path d="M8 2a6 6 0 100 12A6 6 0 008 2z" stroke="currentColor" stroke-width="1.2"/><path d="M8 9V8m0-3v.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        Feedback
+      </div>
+    </div>
+    <div class="nav-group">
+      <div class="nav-label">System</div>
+      <div class="nav-item" onclick="showSection('settings', this)">
+        <svg class="nav-icon" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="2" stroke="currentColor" stroke-width="1.2"/><path d="M8 2v1M8 13v1M2 8h1M13 8h1M3.5 3.5l.7.7M11.8 11.8l.7.7M3.5 12.5l.7-.7M11.8 4.2l.7-.7" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+        Settings
+      </div>
+    </div>
+  </nav>
+  <div class="sidebar-footer">
+    <div style="display:flex;align-items:center;gap:10px">
+      <div class="avatar">AD</div>
+      <div>
+        <div class="avatar-name">Admin User</div>
+        <div class="avatar-role">Super Admin</div>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;gap:6px">
+      <button class="dark-toggle" onclick="toggleDarkMode()" title="Toggle Dark Mode">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+      <button onclick="handleLogout()" title="Log Out" style="background:transparent;border:none;color:var(--accent-red);cursor:pointer;display:flex;align-items:center;padding:6px;border-radius:var(--radius-sm);transition:background 0.12s">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+      </button>
+    </div>
+  </div>
+</aside>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- MAIN CONTENT -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<div class="main">
+  <header class="topbar">
+    <div class="topbar-title" id="page-title">Dashboard</div>
+    <div class="topbar-actions">
+      <button class="btn btn-primary" onclick="openModal('modal-generate'); populateGenerateForm()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Generate Certificate
+      </button>
+    </div>
+  </header>
+
+  <div class="content">
+
+    <!-- ══════ DASHBOARD ══════ -->
+    <div id="sec-dashboard" class="section active">
+      <div class="metrics-grid">
+        <div class="metric-card"><div class="metric-label">Total students</div><div class="metric-value" id="stat-total-students">0</div></div>
+        <div class="metric-card"><div class="metric-label">Active courses</div><div class="metric-value">7</div></div>
+        <div class="metric-card"><div class="metric-label">Completion rate</div><div class="metric-value" id="stat-completion-rate">0%</div></div>
+        <div class="metric-card"><div class="metric-label">Certs issued</div><div class="metric-value" id="stat-pending-certs" style="color:var(--accent-green)">0</div></div>
+      </div>
+      <div class="analytics-grid">
+        <div class="analytics-card"><div class="metric-label">Certificates This Month</div><div class="metric-value" id="stat-this-month" style="color:var(--accent-blue)">0</div><div class="analytics-bar" style="background:var(--accent-blue)"></div></div>
+        <div class="analytics-card"><div class="metric-label">Pending Approvals</div><div class="metric-value" id="stat-pending-approvals" style="color:var(--accent-amber)">0</div><div class="analytics-bar" style="background:var(--accent-amber)"></div></div>
+        <div class="analytics-card"><div class="metric-label">Revoked Certificates</div><div class="metric-value" id="stat-revoked" style="color:var(--accent-red)">0</div><div class="analytics-bar" style="background:var(--accent-red)"></div></div>
+      </div>
+      <div class="row">
+        <div class="card">
+          <div class="card-header"><span class="card-title">Recent student activity</span><span class="card-link" onclick="showSection('students', document.querySelector('.nav-item[onclick*=students]'))">View all →</span></div>
+          <div id="dashboard-recent-list"></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><span class="card-title">Recently issued certificates</span><span class="card-link" onclick="showSection('certifications', document.getElementById('cert-nav-item')); switchCertTab({target: document.querySelectorAll('.tab')[1]}, 'issued')">View all →</span></div>
+          <div id="dashboard-recent-certs"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════ STUDENTS ══════ -->
+    <div id="sec-students" class="section">
+      <div class="card section-full">
+        <div class="card-header"><span class="card-title">Student roster</span></div>
+        <table class="data-table">
+          <thead><tr><th>Student</th><th>Course</th><th>Pre-test</th><th>Post-test</th><th>Progress</th><th>Status</th><th></th></tr></thead>
+          <tbody id="full-student-list"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ══════ COURSES ══════ -->
+    <div id="sec-courses" class="section">
+      <div class="row" style="grid-template-columns:1fr">
+        <div class="card" style="max-width:600px;margin:0 auto;width:100%">
+          <div class="card-header"><span class="card-title">Create New Course</span></div>
+          <div class="mgmt-form">
+            <div class="input-group"><span class="input-label">Course Title</span><input type="text" placeholder="e.g. Advanced Python Patterns"></div>
+            <div class="input-group"><span class="input-label">Category</span><select><option>Programming</option><option>Data Science</option><option>Design</option></select></div>
+            <div class="input-group"><span class="input-label">YouTube Lesson URL</span><input type="url" placeholder="https://youtube.com/watch?v=..."></div>
+            <button class="btn btn-primary btn-submit" onclick="showToast('Course lesson added to learning path!')">Add Lesson to Path</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════ ASSESSMENTS ══════ -->
+    <div id="sec-assessments" class="section">
+      <div class="row" style="grid-template-columns:1fr">
+        <div class="card" style="max-width:680px;margin:0 auto;width:100%">
+          <div class="card-header"><span class="card-title">Design MCQ Assessment</span></div>
+          <div class="mgmt-form">
+            <div class="input-group"><span class="input-label">Select Course</span><select><option>Python Basics</option><option>Web Development</option></select></div>
+            <div class="input-group"><span class="input-label">Test Type</span><select><option>Pre-Test</option><option>Post-Test</option></select></div>
+            <div class="input-group"><span class="input-label">Question Text</span><textarea rows="3" placeholder="Enter the multiple choice question..."></textarea></div>
+            <div class="row" style="margin-bottom:0">
+              <div class="input-group"><input type="text" placeholder="Option A"></div>
+              <div class="input-group"><input type="text" placeholder="Option B"></div>
+            </div>
+            <div class="input-group"><span class="input-label">Correct Answer</span><select><option>Option A</option><option>Option B</option></select></div>
+            <button class="btn btn-primary btn-submit" onclick="showToast('Question added to assessment bank!')">Add Question to Bank</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════ ANNOUNCEMENTS ══════ -->
+    <div id="sec-announcements" class="section">
+      <div class="card section-full">
+        <div class="card-header"><span class="card-title">Post New Announcement</span></div>
+        <div class="mgmt-form">
+          <div class="input-group"><span class="input-label">Title</span><input type="text" placeholder="New Course Available!"></div>
+          <div class="input-group"><span class="input-label">Message</span><textarea rows="4" placeholder="Detail the update for students..."></textarea></div>
+          <button class="btn btn-primary btn-submit" style="max-width:200px" onclick="showToast('Announcement broadcast to all students!')">Broadcast</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════ FEEDBACK ══════ -->
+    <div id="sec-feedback" class="section">
+      <div class="card section-full">
+        <div class="card-header"><span class="card-title">Student Feedback Inbox</span></div>
+        <div id="feedback-list-container"></div>
+      </div>
+    </div>
+
+    <!-- ══════ CERTIFICATIONS ══════ -->
+    <div id="sec-certifications" class="section">
+      <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:16px;flex-wrap:wrap;gap:8px">
+        <div class="tabs" style="margin-bottom:0;border-bottom:none" id="cert-tabs">
+          <div class="tab active" onclick="switchCertTab(event, 'approvals')">Approvals</div>
+          <div class="tab" onclick="switchCertTab(event, 'issued')" id="tab-btn-issued">Issued History</div>
+          <div class="tab" onclick="switchCertTab(event, 'templates')">Templates</div>
+          <div class="tab" onclick="switchCertTab(event, 'branding')">Settings & Branding</div>
+          <div class="tab" onclick="switchCertTab(event, 'verify')">Verification</div>
+        </div>
+        <button class="btn btn-primary" onclick="openModal('modal-generate'); populateGenerateForm()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Generate Certificate
+        </button>
+      </div>
+
+      <!-- TAB: APPROVALS -->
+      <div id="cert-tab-approvals" class="cert-tab-content">
+        <div class="card section-full">
+          <div class="card-header"><span class="card-title">Certification Approvals</span></div>
+          <table class="data-table">
+            <thead><tr><th>Student</th><th>Course</th><th>Post-test</th><th>Completion</th><th>Status</th><th></th></tr></thead>
+            <tbody id="certification-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- TAB: ISSUED HISTORY -->
+      <div id="cert-tab-issued" class="cert-tab-content" style="display:none">
+        <div class="card section-full">
+          <div class="card-header">
+            <span class="card-title">Issued Certificates</span>
+            <div style="display:flex;gap:8px;align-items:center">
+              <button class="btn export-btn" onclick="exportCSV()">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                Export CSV
+              </button>
+            </div>
+          </div>
+          <div class="filter-row">
+            <input type="text" id="cert-search-input" onkeyup="filterIssuedCertificates()" placeholder="Search name or ID…" style="max-width:180px">
+            <select id="cert-filter-course" onchange="filterIssuedCertificates()" style="max-width:180px">
+              <option value="">All Courses</option>
+              <option>Advanced Python Patterns</option>
+              <option>Web Development Masterclass</option>
+              <option>UI/UX Design Fundamentals</option>
+              <option>Data Science Essentials</option>
+            </select>
+            <select id="cert-filter-status" onchange="filterIssuedCertificates()" style="max-width:130px">
+              <option value="">All Status</option>
+              <option value="Valid">Valid</option>
+              <option value="Revoked">Revoked</option>
+            </select>
+          </div>
+          <table class="data-table">
+            <thead><tr><th>Certificate ID</th><th>Student Name</th><th>Course</th><th>Issue Date</th><th>Template</th><th>Grade</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="issued-certs-table-body"></tbody>
+          </table>
+          <div id="cert-pagination" class="pagination" style="margin-top:14px"></div>
+        </div>
+      </div>
+
+      <!-- TAB: TEMPLATES -->
+      <div id="cert-tab-templates" class="cert-tab-content" style="display:none">
+        <div class="row" style="grid-template-columns:repeat(3,1fr)">
+          <!-- Template 1: Professional -->
+          <div class="template-card default-active" id="tpl-card-professional" onclick="selectTemplate('professional')">
+            <div class="card-header" style="margin-bottom:8px">
+              <span class="card-title" style="font-size:12px">Standard Professional</span>
+              <span class="badge badge-green" id="tpl-badge-professional">Default</span>
+            </div>
+            <div class="template-thumb" style="background:linear-gradient(135deg,#faf8f3,#fff,#f5f0e8);border:2px solid #c9a84c">
+              <div style="text-align:center;font-family:Georgia,serif">
+                <div style="font-size:10px;font-weight:700;color:#8B6914;letter-spacing:2px">CERTIFICATE</div>
+                <div style="font-size:7px;color:#555;margin-top:4px">of Completion</div>
+                <div style="width:40px;height:1px;background:#c9a84c;margin:6px auto"></div>
+                <div style="font-size:8px;color:#333">Student Name</div>
+              </div>
+            </div>
+            <div style="display:flex;gap:6px;margin-top:12px">
+              <button class="btn btn-success" style="flex:1;font-size:10px" onclick="event.stopPropagation();setDefaultTemplate('professional')">Set Default</button>
+              <button class="btn" style="flex:1;font-size:10px" onclick="event.stopPropagation();openEditDesign('professional')">Edit Design</button>
+              <button class="btn" style="flex:1;font-size:10px" onclick="event.stopPropagation();openPreviewModal('professional')">Preview</button>
+            </div>
+          </div>
+
+          <!-- Template 2: Modern -->
+          <div class="template-card" id="tpl-card-modern" onclick="selectTemplate('modern')">
+            <div class="card-header" style="margin-bottom:8px">
+              <span class="card-title" style="font-size:12px">Creative Modern</span>
+              <span class="badge badge-amber" id="tpl-badge-modern">Inactive</span>
+            </div>
+            <div class="template-thumb" style="background:linear-gradient(160deg,#1a1a2e,#16213e,#0f3460)">
+              <div style="text-align:center;font-family:Georgia,serif">
+                <div style="font-size:10px;font-weight:700;color:#e2b96f;letter-spacing:2px">CERTIFICATE</div>
+                <div style="font-size:7px;color:#aac4ff;margin-top:4px">of Completion</div>
+                <div style="width:40px;height:1px;background:#e2b96f;margin:6px auto"></div>
+                <div style="font-size:8px;color:#fff">Student Name</div>
+              </div>
+            </div>
+            <div style="display:flex;gap:6px;margin-top:12px">
+              <button class="btn btn-success" style="flex:1;font-size:10px" onclick="event.stopPropagation();setDefaultTemplate('modern')">Set Default</button>
+              <button class="btn" style="flex:1;font-size:10px" onclick="event.stopPropagation();openEditDesign('modern')">Edit Design</button>
+              <button class="btn" style="flex:1;font-size:10px" onclick="event.stopPropagation();openPreviewModal('modern')">Preview</button>
+            </div>
+          </div>
+
+          <!-- Template 3: Classic -->
+          <div class="template-card" id="tpl-card-classic" onclick="selectTemplate('classic')">
+            <div class="card-header" style="margin-bottom:8px">
+              <span class="card-title" style="font-size:12px">Classic Elegant</span>
+              <span class="badge badge-amber" id="tpl-badge-classic">Inactive</span>
+            </div>
+            <div class="template-thumb" style="background:radial-gradient(ellipse,#fffdf5,#f8f3e3);border:3px double #8b6914">
+              <div style="text-align:center;font-family:'Times New Roman',serif">
+                <div style="font-size:10px;font-weight:700;color:#5a3e0a;letter-spacing:1px">CERTIFICATE</div>
+                <div style="font-size:7px;color:#7a5c1e;margin-top:4px;font-style:italic">of Excellence</div>
+                <div style="width:40px;height:1px;background:#8b6914;margin:6px auto"></div>
+                <div style="font-size:8px;color:#444">Student Name</div>
+              </div>
+            </div>
+            <div style="display:flex;gap:6px;margin-top:12px">
+              <button class="btn btn-success" style="flex:1;font-size:10px" onclick="event.stopPropagation();setDefaultTemplate('classic')">Set Default</button>
+              <button class="btn" style="flex:1;font-size:10px" onclick="event.stopPropagation();openEditDesign('classic')">Edit Design</button>
+              <button class="btn" style="flex:1;font-size:10px" onclick="event.stopPropagation();openPreviewModal('classic')">Preview</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Upload Background -->
+        <div class="card" id="bg-drop-zone">
+          <div id="drop-inner" class="drop-zone" onclick="document.getElementById('bg-upload-input').click()"
+               ondragover="event.preventDefault();this.classList.add('dragging')"
+               ondragleave="this.classList.remove('dragging')"
+               ondrop="handleBgDrop(event)">
+            <input type="file" id="bg-upload-input" accept="image/png,image/jpeg,application/pdf" style="display:none" onchange="handleBgUpload(this)">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--accent-blue);margin-bottom:10px"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            <div class="item-name" style="color:var(--accent-blue);font-size:13px">Upload Certificate Background</div>
+            <div class="item-sub" style="color:var(--accent-blue);margin-top:4px">Drag & drop or click — PNG, JPG, PDF supported</div>
+          </div>
+          <div id="bg-preview-area" style="margin-top:12px;display:none">
+            <img id="bg-preview-img" style="width:100%;border-radius:var(--radius-md);max-height:200px;object-fit:contain">
+            <div style="margin-top:8px;display:flex;gap:8px">
+              <button class="btn btn-primary" style="flex:1" onclick="applyBackgroundToTemplate()">Apply to Active Template</button>
+              <button class="btn btn-danger" style="flex:1" onclick="clearBackground()">Remove</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB: SETTINGS & BRANDING -->
+      <div id="cert-tab-branding" class="cert-tab-content" style="display:none">
+        <div class="row">
+          <div class="card">
+            <div class="card-header"><span class="card-title">Generator Settings</span></div>
+            <div class="mgmt-form">
+              <div class="toggle-wrapper">
+                <div class="toggle-text"><div class="toggle-title">Auto-Generate Certificate</div><div class="toggle-desc">Issue automatically upon course completion</div></div>
+                <label class="switch"><input type="checkbox" id="settings-auto-gen" checked><span class="slider"></span></label>
+              </div>
+              <div class="input-group" style="margin-top:14px"><span class="input-label">Minimum Completion Required (%)</span><input type="number" id="settings-min-completion" value="100" min="0" max="100"></div>
+              <div class="input-group"><span class="input-label">Default Template</span>
+                <select id="settings-default-tpl">
+                  <option value="professional">Standard Professional</option>
+                  <option value="modern">Creative Modern</option>
+                  <option value="classic">Classic Elegant</option>
+                </select>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header"><span class="card-title">Organization & Branding</span></div>
+            <div class="mgmt-form">
+              <div class="input-group"><span class="input-label">Organization Name</span><input type="text" id="brand-org-name" value="SkillAdmin Platform"></div>
+              <div class="input-group"><span class="input-label">Brand Primary Color</span><input type="color" id="brand-color" value="#185FA5" style="height:36px;padding:2px 4px"></div>
+              <div class="row" style="margin-bottom:0">
+                <div class="input-group"><span class="input-label">Upload Signature</span><input type="file" id="brand-signature" accept="image/*" onchange="previewBrandAsset(this,'brand-sig-preview')"></div>
+                <div class="input-group"><span class="input-label">Upload Logo</span><input type="file" id="brand-logo" accept="image/*" onchange="previewBrandAsset(this,'brand-logo-preview')"></div>
+              </div>
+              <div style="display:flex;gap:8px;margin-bottom:12px">
+                <img id="brand-sig-preview" style="height:40px;border:0.5px solid var(--border-medium);border-radius:var(--radius-sm);display:none">
+                <img id="brand-logo-preview" style="height:40px;border:0.5px solid var(--border-medium);border-radius:var(--radius-sm);display:none">
+              </div>
+              <div class="input-group"><span class="input-label">Footer Text</span><textarea id="brand-footer" rows="2">Verify this certificate at skilladmin.com/verify</textarea></div>
+              <div class="input-group"><span class="input-label">Certificate Seal Text</span><input type="text" id="brand-seal" value="OFFICIAL VERIFIED CREDENTIAL"></div>
+            </div>
+          </div>
+        </div>
+        <div class="card section-full">
+          <div class="card-header"><span class="card-title">Download & Sharing Options</span></div>
+          <div class="row" style="margin-bottom:0">
+            <div class="toggle-wrapper"><div class="toggle-text"><div class="toggle-title">Enable Shareable Public Link</div><div class="toggle-desc">Allow students to share on LinkedIn</div></div><label class="switch"><input type="checkbox" checked><span class="slider"></span></label></div>
+            <div class="toggle-wrapper"><div class="toggle-text"><div class="toggle-title">Embed Verification QR Code</div><div class="toggle-desc">Include scannable code on PDF</div></div><label class="switch"><input type="checkbox" id="settings-qr-embed" checked><span class="slider"></span></label></div>
+          </div>
+          <div style="text-align:right;margin-top:14px;border-top:0.5px solid var(--border-light);padding-top:14px">
+            <button class="btn btn-primary" onclick="saveBrandingSettings()">Save All Preferences</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB: VERIFY -->
+      <div id="cert-tab-verify" class="cert-tab-content" style="display:none">
+        <div class="row" style="grid-template-columns:2fr 1fr">
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                Verify Authenticity
+              </span>
+            </div>
+            <p style="font-size:12px;color:var(--text-secondary);margin-bottom:12px;line-height:1.5">Enter the unique Certificate ID to verify its authenticity and retrieve issue details.</p>
+            <div style="display:flex;gap:8px;margin-bottom:12px">
+              <input type="text" placeholder="e.g. CERT-992A-4811" id="verify-input" onkeyup="if(event.key==='Enter')verifyCertificate()">
+              <button class="btn btn-primary" onclick="verifyCertificate()">Verify Now</button>
+            </div>
+            <div style="font-size:11px;color:var(--text-tertiary)">Or scan the QR code on the certificate with any QR reader.</div>
+          </div>
+          <div class="card" id="verify-result-card" style="background:var(--bg-secondary);display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;min-height:160px">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="color:var(--text-tertiary);margin-bottom:8px"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <div style="font-size:12px;color:var(--text-secondary)">Enter a Certificate ID to view results</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════ SETTINGS ══════ -->
+    <div id="sec-settings" class="section">
+      <div class="settings-header-sticky">
+        <div class="settings-title">Configuration</div>
+        <button class="btn btn-primary" onclick="saveSettings()">Save Changes</button>
+      </div>
+      <div class="row">
+        <div class="card">
+          <div class="card-header"><span class="card-title">Profile Settings</span></div>
+          <div class="mgmt-form">
+            <div class="input-group"><span class="input-label">Admin Name</span><input type="text" value="Admin User"></div>
+            <div class="input-group"><span class="input-label">Email</span><input type="email" value="admin@skilladmin.com"></div>
+            <div class="input-group"><span class="input-label">Profile Picture</span><input type="file" accept="image/*"></div>
+            <button class="btn" style="width:100%;margin-top:5px" onclick="showToast('Password change email sent!')">Change Password</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><span class="card-title">Security Settings</span></div>
+          <div class="mgmt-form">
+            <div class="toggle-wrapper">
+              <div class="toggle-text"><div class="toggle-title">Two-Factor Authentication</div><div class="toggle-desc">Require authenticator app code</div></div>
+              <label class="switch"><input type="checkbox" checked><span class="slider"></span></label>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:8px;margin-top:24px">
+              <button class="btn" onclick="showToast('Opening recent login activity…')">View Recent Login Activity</button>
+              <button class="btn btn-danger" onclick="showToast('Logged out from all devices.','error')">Log Out From All Devices</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- end .content -->
+</div><!-- end .main -->
+
+<div id="toast-msg" class="toast"></div>
+
+<script>
+/* ═══════════════════════════════════════════════════════
+   APPLICATION STATE
+═══════════════════════════════════════════════════════ */
+const titles = { dashboard:'Dashboard', students:'Students', courses:'Courses', assessments:'Assessments', certifications:'Certifications', announcements:'Announcements', feedback:'Feedback', settings:'Settings' };
+
+let globalStudents = [];
+let issuedCertificates = [];
+let studentFeedbacks = [];
+let currentlySelectedStudentId = null;
+let currentPreviewCert = null;
+let activeTemplate = 'professional';
+let uploadedBackground = null;
+let brandingData = {};
+let certPage = 1;
+const CERTS_PER_PAGE = 8;
+let designSettings = {
+  title: 'Certificate of Completion',
+  subtitle: 'This is to certify that',
+  institution: 'SkillAdmin Learning Platform',
+  font: 'Georgia, serif',
+  titleColor: '#8B6914',
+  textColor: '#333333',
+  logoData: null,
+  signatureData: null,
+  qr: true,
+  seal: 'VERIFIED OFFICIAL'
+};
+
+/* ═══════════════════════════════════════════════════════
+   LOCAL STORAGE HELPERS
+═══════════════════════════════════════════════════════ */
+function lsSave(key, val) { try { localStorage.setItem('skilladmin_' + key, JSON.stringify(val)); } catch(e){} }
+function lsLoad(key, def) { try { const v = localStorage.getItem('skilladmin_' + key); return v ? JSON.parse(v) : def; } catch(e){ return def; } }
+
+function persistData() {
+  lsSave('issued_certs', issuedCertificates);
+  lsSave('active_template', activeTemplate);
+  lsSave('design_settings', designSettings);
+  lsSave('branding', brandingData);
+  lsSave('bg_image', uploadedBackground);
+}
+
+function loadPersistedData() {
+  const savedCerts = lsLoad('issued_certs', null);
+  if (savedCerts) issuedCertificates = savedCerts;
+  const savedTemplate = lsLoad('active_template', null);
+  if (savedTemplate) { activeTemplate = savedTemplate; applyActiveTemplateUI(); }
+  const savedDesign = lsLoad('design_settings', null);
+  if (savedDesign) Object.assign(designSettings, savedDesign);
+  const savedBranding = lsLoad('branding', {});
+  brandingData = savedBranding;
+  const savedBg = lsLoad('bg_image', null);
+  if (savedBg) uploadedBackground = savedBg;
+}
+
+/* ═══════════════════════════════════════════════════════
+   NAVIGATION
+═══════════════════════════════════════════════════════ */
+function showSection(id, navEl) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  const sec = document.getElementById('sec-' + id);
+  if (sec) sec.classList.add('active');
+  document.getElementById('page-title').textContent = titles[id] || id;
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  if (navEl) navEl.classList.add('active');
+  if (id === 'certifications') { renderIssuedCertificates(issuedCertificates); renderCertApprovals(); }
+}
+
+/* ═══════════════════════════════════════════════════════
+   CERT TAB SWITCHER
+═══════════════════════════════════════════════════════ */
+function switchCertTab(event, tabId) {
+  document.querySelectorAll('.cert-tab-content').forEach(el => el.style.display = 'none');
+  document.getElementById('cert-tab-' + tabId).style.display = 'block';
+  document.querySelectorAll('#cert-tabs .tab').forEach(btn => btn.classList.remove('active'));
+  event.target.classList.add('active');
+  if (tabId === 'issued') renderIssuedCertificates(issuedCertificates);
+}
+
+/* ═══════════════════════════════════════════════════════
+   TOAST
+═══════════════════════════════════════════════════════ */
+function showToast(msg = 'Done!', type = 'success') {
+  const t = document.getElementById('toast-msg');
+  const icons = {
+    success: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink:0"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>',
+    error: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink:0"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>',
+    info: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink:0"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>'
+  };
+  t.className = 'toast' + (type === 'error' ? ' toast-error' : type === 'success' ? ' toast-success' : '');
+  t.innerHTML = (icons[type] || icons.success) + ' ' + msg;
+  t.classList.add('show');
+  clearTimeout(t._timer);
+  t._timer = setTimeout(() => t.classList.remove('show'), 3500);
+}
+
+/* ═══════════════════════════════════════════════════════
+   MODAL HELPERS
+═══════════════════════════════════════════════════════ */
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+document.addEventListener('keydown', e => { if (e.key === 'Escape') document.querySelectorAll('.modal-overlay.open').forEach(m => m.classList.remove('open')); });
+document.querySelectorAll('.modal-overlay').forEach(m => m.addEventListener('click', function(e){ if(e.target === this) this.classList.remove('open'); }));
+
+/* ═══════════════════════════════════════════════════════
+   DARK MODE
+═══════════════════════════════════════════════════════ */
+function toggleDarkMode() {
+  document.body.classList.toggle('dark-mode');
+  lsSave('dark_mode', document.body.classList.contains('dark-mode'));
+}
+
+/* ═══════════════════════════════════════════════════════
+   CERTIFICATE ID GENERATOR
+═══════════════════════════════════════════════════════ */
+function generateCertId() {
+  const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+  const part1 = Array.from({length:4}, () => chars[Math.floor(Math.random()*chars.length)]).join('');
+  const part2 = Array.from({length:4}, () => '0123456789'[Math.floor(Math.random()*10)]).join('');
+  return `CERT-${part1}-${part2}`;
+}
+
+/* ═══════════════════════════════════════════════════════
+   POPULATE GENERATE FORM
+═══════════════════════════════════════════════════════ */
+function populateGenerateForm() {
+  const sel = document.getElementById('gen-student');
+  sel.innerHTML = '<option value="">Select student...</option>';
+  globalStudents.forEach(s => {
+    const opt = document.createElement('option');
+    opt.value = s.id;
+    opt.textContent = s.name + ' (' + s.currentCourse + ')';
+    sel.appendChild(opt);
+  });
+  document.getElementById('gen-cert-id').value = generateCertId();
+  const today = new Date();
+  document.getElementById('gen-date').value = today.toISOString().split('T')[0];
+  // Pre-select active template
+  const tplSel = document.getElementById('gen-template');
+  if (tplSel) tplSel.value = activeTemplate;
+}
+
+/* ═══════════════════════════════════════════════════════
+   SUBMIT GENERATE CERTIFICATE
+═══════════════════════════════════════════════════════ */
+function submitGenerateCertificate() {
+  const studentId = document.getElementById('gen-student').value;
+  const course = document.getElementById('gen-course').value;
+  const date = document.getElementById('gen-date').value;
+  const grade = document.getElementById('gen-grade').value;
+  const certId = document.getElementById('gen-cert-id').value;
+  const template = document.getElementById('gen-template').value;
+
+  if (!studentId || !course || !date) { showToast('Please fill in all required fields.', 'error'); return; }
+
+  const student = globalStudents.find(s => s.id === studentId);
+  if (!student) { showToast('Student not found.', 'error'); return; }
+
+  // Check for duplicate
+  if (issuedCertificates.find(c => c.studentName === student.name && c.courseName === course)) {
+    showToast('Certificate already issued for this student & course.', 'error'); return;
+  }
+
+  const newCert = {
+    certificateId: certId,
+    studentName: student.name,
+    studentEmail: student.email,
+    courseName: course,
+    issueDate: date,
+    grade: grade,
+    template: template,
+    status: 'Valid'
+  };
+
+  issuedCertificates.unshift(newCert);
+  persistData();
+  renderIssuedCertificates(issuedCertificates);
+  renderStudentsInterface();
+  updateDashboard();
+
+  closeModal('modal-generate');
+  showToast(`Certificate issued to ${student.name}!`, 'success');
+
+  // Auto refresh gen cert ID for next use
+  document.getElementById('gen-cert-id').value = generateCertId();
+}
+
+/* ═══════════════════════════════════════════════════════
+   RENDER ISSUED CERTIFICATES (with pagination)
+═══════════════════════════════════════════════════════ */
+function renderIssuedCertificates(certs, page) {
+  if (page !== undefined) certPage = page;
+  const q = (document.getElementById('cert-search-input') || {}).value?.toLowerCase() || '';
+  const filterCourse = (document.getElementById('cert-filter-course') || {}).value || '';
+  const filterStatus = (document.getElementById('cert-filter-status') || {}).value || '';
+
+  let filtered = certs.filter(c => {
+    const matchQ = !q || c.studentName.toLowerCase().includes(q) || c.certificateId.toLowerCase().includes(q);
+    const matchC = !filterCourse || c.courseName === filterCourse;
+    const matchS = !filterStatus || c.status === filterStatus;
+    return matchQ && matchC && matchS;
+  });
+
+  const total = filtered.length;
+  const totalPages = Math.max(1, Math.ceil(total / CERTS_PER_PAGE));
+  if (certPage > totalPages) certPage = 1;
+  const start = (certPage - 1) * CERTS_PER_PAGE;
+  const paginated = filtered.slice(start, start + CERTS_PER_PAGE);
+
+  const tbody = document.getElementById('issued-certs-table-body');
+  if (!tbody) return;
+
+  if (!paginated.length) {
+    tbody.innerHTML = `<tr><td colspan="8"><div class="empty-state"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="5" width="18" height="14" rx="2"/><polyline points="3 10 12 15 21 10"/></svg><p>No certificates found.</p></div></td></tr>`;
+  } else {
+    tbody.innerHTML = paginated.map(c => {
+      const badgeClass = c.status === 'Valid' ? 'badge-green' : 'badge-red';
+      const tplLabel = { professional:'Professional', modern:'Modern', classic:'Classic' }[c.template] || c.template;
+      return `<tr>
+        <td style="font-family:monospace;color:var(--accent-blue);font-weight:500">${c.certificateId}</td>
+        <td><div class="item-name">${c.studentName}</div><div class="item-sub">${c.studentEmail||''}</div></td>
+        <td>${c.courseName}</td>
+        <td>${c.issueDate}</td>
+        <td><span class="badge badge-blue">${tplLabel}</span></td>
+        <td>${c.grade || '—'}</td>
+        <td><span class="badge ${badgeClass}">${c.status}</span></td>
+        <td style="white-space:nowrap">
+          <button class="btn-tiny" style="margin-right:4px" onclick="openCertDetailModal('${c.certificateId}')">View</button>
+          <button class="btn-tiny" style="margin-right:4px" onclick="downloadCertByID('${c.certificateId}')">PDF</button>
+          ${c.status === 'Valid' ? `<button class="btn-tiny" style="color:var(--accent-red);border-color:var(--accent-red)" onclick="revokeCertificate('${c.certificateId}')">Revoke</button>` : `<button class="btn-tiny" style="color:var(--accent-green);border-color:var(--accent-green)" onclick="reinststateCertificate('${c.certificateId}')">Reinstate</button>`}
+          <button class="btn-tiny" style="color:var(--accent-red);border-color:transparent;margin-left:2px" onclick="deleteCertificate('${c.certificateId}')">✕</button>
+        </td>
+      </tr>`;
+    }).join('');
+  }
+
+  // Pagination
+  const pg = document.getElementById('cert-pagination');
+  if (pg) {
+    let html = '';
+    for (let i = 1; i <= totalPages; i++) {
+      html += `<button class="page-btn ${i === certPage ? 'active' : ''}" onclick="renderIssuedCertificates(issuedCertificates,${i})">${i}</button>`;
+    }
+    pg.innerHTML = total > CERTS_PER_PAGE ? html : '';
+  }
+}
+
+function filterIssuedCertificates() { renderIssuedCertificates(issuedCertificates, 1); }
+
+/* ═══════════════════════════════════════════════════════
+   CERT ACTIONS
+═══════════════════════════════════════════════════════ */
+function revokeCertificate(id) {
+  if (!confirm(`Revoke certificate ${id}?`)) return;
+  issuedCertificates = issuedCertificates.map(c => c.certificateId === id ? {...c, status: 'Revoked'} : c);
+  persistData();
+  renderIssuedCertificates(issuedCertificates);
+  updateDashboard();
+  showToast(`Certificate ${id} revoked.`, 'error');
+}
+
+function reinststateCertificate(id) {
+  issuedCertificates = issuedCertificates.map(c => c.certificateId === id ? {...c, status: 'Valid'} : c);
+  persistData();
+  renderIssuedCertificates(issuedCertificates);
+  updateDashboard();
+  showToast(`Certificate ${id} reinstated.`, 'success');
+}
+
+function deleteCertificate(id) {
+  if (!confirm(`Permanently delete certificate record ${id}?`)) return;
+  issuedCertificates = issuedCertificates.filter(c => c.certificateId !== id);
+  persistData();
+  renderIssuedCertificates(issuedCertificates);
+  updateDashboard();
+  showToast('Certificate record deleted.');
+}
+
+function openCertDetailModal(id) {
+  const cert = issuedCertificates.find(c => c.certificateId === id);
+  if (!cert) return;
+  const body = document.getElementById('cert-detail-body');
+  const tplLabel = { professional:'Standard Professional', modern:'Creative Modern', classic:'Classic Elegant' }[cert.template] || cert.template;
+  const statusClass = cert.status === 'Valid' ? 'badge-green' : 'badge-red';
+
+  body.innerHTML = `
+    <div class="grid-info" style="gap:14px 20px">
+      <div><div class="info-label">Student Name</div><div class="info-val">${cert.studentName}</div></div>
+      <div><div class="info-label">Email</div><div class="info-val">${cert.studentEmail||'—'}</div></div>
+      <div><div class="info-label">Course</div><div class="info-val">${cert.courseName}</div></div>
+      <div><div class="info-label">Certificate ID</div><div class="info-val" style="font-family:monospace;color:var(--accent-blue)">${cert.certificateId}</div></div>
+      <div><div class="info-label">Issue Date</div><div class="info-val">${cert.issueDate}</div></div>
+      <div><div class="info-label">Grade</div><div class="info-val">${cert.grade||'—'}</div></div>
+      <div><div class="info-label">Template</div><div class="info-val">${tplLabel}</div></div>
+      <div><div class="info-label">Status</div><div class="info-val"><span class="badge ${statusClass}">${cert.status}</span></div></div>
+    </div>
+    <div style="margin-top:20px;padding-top:16px;border-top:0.5px solid var(--border-light);display:flex;gap:10px;flex-wrap:wrap">
+      <button class="btn btn-primary" onclick="openPreviewModalForCert('${id}')">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+        View Certificate
+      </button>
+      <button class="btn" onclick="sendEmailPlaceholder('${cert.certificateId}')">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+        Send Email
+      </button>
+    </div>`;
+
+  document.getElementById('cert-detail-download-btn').onclick = () => downloadCertByID(id);
+  openModal('modal-cert-detail');
+}
+
+function sendEmailPlaceholder(certId) {
+  const cert = issuedCertificates.find(c => c.certificateId === certId);
+  showToast(`Email sent to ${cert?.studentEmail || 'student'} with certificate link.`, 'success');
+}
+
+/* ═══════════════════════════════════════════════════════
+   CERTIFICATE PREVIEW (VISUAL)
+═══════════════════════════════════════════════════════ */
+function buildCertHTML(cert, template, scale) {
+  const ds = designSettings;
+  const org = brandingData.orgName || ds.institution || 'SkillAdmin Platform';
+  const footer = brandingData.footer || 'Verify at skilladmin.com/verify';
+  const seal = brandingData.seal || ds.seal || 'VERIFIED OFFICIAL';
+  const today = cert ? cert.issueDate : new Date().toISOString().split('T')[0];
+
+  const tplClass = {professional:'template-professional', modern:'template-modern', classic:'template-classic'}[template] || 'template-professional';
+
+  let bgStyle = '';
+  if (uploadedBackground) bgStyle = `background-image:url(${uploadedBackground});background-size:cover;background-position:center;`;
+
+  let titleColor = ds.titleColor || '#8B6914';
+  let textColor = ds.textColor || '#333';
+  let font = ds.font || 'Georgia, serif';
+  let divColor = '#c9a84c';
+
+  if (template === 'modern') { titleColor = '#e2b96f'; textColor = '#aac4ff'; divColor = '#e2b96f'; }
+  if (template === 'classic') { titleColor = '#5a3e0a'; textColor = '#444'; divColor = '#8b6914'; }
+
+  const logoHTML = ds.logoData ? `<img src="${ds.logoData}" style="width:60px;height:60px;object-fit:contain;border-radius:50%;border:2px solid ${divColor};margin-bottom:12px">` :
+    `<div style="width:56px;height:56px;border-radius:50%;background:${divColor};display:flex;align-items:center;justify-content:center;color:white;font-weight:700;font-size:18px;margin:0 auto 12px auto">${org.charAt(0)}</div>`;
+
+  const sigHTML = ds.signatureData ? `<img src="${ds.signatureData}" style="height:36px;margin-bottom:2px">` : `<div style="width:100px;border-bottom:1.5px solid ${divColor}"></div>`;
+
+  const certIdText = cert ? cert.certificateId : 'CERT-XXXX-XXXX';
+  const studentName = cert ? cert.studentName : 'Student Full Name';
+  const courseName = cert ? cert.courseName : 'Course Name';
+  const grade = cert ? (cert.grade || '') : '';
+
+  return `
+    <div class="cert-preview ${tplClass}" id="cert-render-inner" style="${bgStyle}font-family:${font}">
+      <div class="cert-border"></div>
+      ${logoHTML}
+      <div style="font-size:${scale*2.4}em;font-weight:700;color:${titleColor};letter-spacing:3px;text-transform:uppercase;margin-bottom:6px">${ds.title || 'Certificate of Completion'}</div>
+      <div style="font-size:${scale*0.95}em;color:${textColor};margin-bottom:${scale*10}px">${ds.subtitle || 'This is to certify that'}</div>
+      <div style="width:60%;height:1px;background:${divColor};margin:0 auto ${scale*8}px"></div>
+      <div style="font-size:${scale*2}em;font-weight:600;color:${template==='modern'?'#ffffff':titleColor};font-style:italic;margin-bottom:${scale*6}px">${studentName}</div>
+      <div style="font-size:${scale*0.9}em;color:${textColor};margin-bottom:${scale*4}px">has successfully completed</div>
+      <div style="font-size:${scale*1.25}em;font-weight:600;color:${template==='modern'?'#fff':textColor};margin-bottom:${scale*4}px">${courseName}</div>
+      ${grade ? `<div style="font-size:${scale*0.85}em;color:${textColor};margin-bottom:${scale*8}px">with grade: <strong>${grade}</strong></div>` : ''}
+      <div style="width:40%;height:1px;background:${divColor};margin:${scale*10}px auto ${scale*14}px"></div>
+      <div style="display:flex;justify-content:center;gap:40px;align-items:flex-end;margin-bottom:${scale*12}px">
+        <div style="text-align:center">
+          ${sigHTML}
+          <div style="font-size:${scale*0.75}em;color:${textColor};margin-top:4px">Authorized Signature</div>
+          <div style="font-size:${scale*0.7}em;color:${textColor}">${org}</div>
+        </div>
+        <div style="text-align:center">
+          <div style="font-size:${scale*0.85}em;font-weight:600;color:${textColor}">${today}</div>
+          <div style="font-size:${scale*0.7}em;color:${textColor};margin-top:2px">Issue Date</div>
+        </div>
+      </div>
+      <div style="position:absolute;bottom:12px;left:50%;transform:translateX(-50%);font-size:${scale*0.65}em;color:${textColor};opacity:0.6;white-space:nowrap">
+        ID: ${certIdText} &nbsp;|&nbsp; ${footer}
+      </div>
+      <div class="cert-seal" style="border-color:${divColor};color:${titleColor};font-size:${scale*0.55}em">${seal}</div>
+      <div class="cert-qr" id="cert-qr-placeholder-${Date.now()}"></div>
+    </div>`;
+}
+
+function openPreviewModal(template, certData) {
+  const cert = certData || { studentName: 'Sample Student', courseName: 'Sample Course Name', issueDate: new Date().toISOString().split('T')[0], certificateId: 'CERT-SMPL-0000', grade: 'A (Excellent)', template: template };
+  currentPreviewCert = cert;
+  const container = document.getElementById('cert-preview-render');
+  container.innerHTML = buildCertHTML(cert, template || cert.template || activeTemplate, 1);
+  openModal('modal-preview');
+}
+
+function openPreviewModalForCert(certId) {
+  closeModal('modal-cert-detail');
+  const cert = issuedCertificates.find(c => c.certificateId === certId);
+  if (cert) openPreviewModal(cert.template, cert);
+}
+
+/* ═══════════════════════════════════════════════════════
+   PDF DOWNLOAD
+═══════════════════════════════════════════════════════ */
+function downloadCertPDF() {
+  const cert = currentPreviewCert;
+  if (!cert) return;
+  const { jsPDF } = window.jspdf;
+  if (!jsPDF) { showToast('PDF library not loaded. Please refresh.', 'error'); return; }
+
+  showToast('Generating PDF…', 'info');
+
+  try {
+    const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+    const tpl = cert.template || activeTemplate;
+
+    // Background
+    if (tpl === 'modern') {
+      doc.setFillColor(26, 26, 46);
+      doc.rect(0, 0, 297, 210, 'F');
+    } else if (tpl === 'classic') {
+      doc.setFillColor(255, 253, 245);
+      doc.rect(0, 0, 297, 210, 'F');
+    } else {
+      doc.setFillColor(250, 248, 243);
+      doc.rect(0, 0, 297, 210, 'F');
+    }
+
+    const textColor = tpl === 'modern' ? [170, 196, 255] : [51, 51, 51];
+    const titleColor = tpl === 'modern' ? [226, 185, 111] : tpl === 'classic' ? [90, 62, 10] : [139, 105, 20];
+    const gold = tpl === 'modern' ? [226, 185, 111] : [201, 168, 76];
+
+    // Border
+    doc.setDrawColor(...gold);
+    doc.setLineWidth(0.8);
+    doc.rect(8, 8, 281, 194);
+    doc.setLineWidth(0.3);
+    doc.rect(11, 11, 275, 188);
+
+    // Title
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(28);
+    doc.setTextColor(...titleColor);
+    doc.text('CERTIFICATE OF COMPLETION', 148.5, 40, { align: 'center', charSpace: 2 });
+
+    // Subtitle
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(11);
+    doc.setTextColor(...textColor);
+    doc.text('This is to certify that', 148.5, 55, { align: 'center' });
+
+    // Divider
+    doc.setDrawColor(...gold);
+    doc.setLineWidth(0.5);
+    doc.line(80, 60, 217, 60);
+
+    // Student Name
+    doc.setFont('helvetica', 'bolditalic');
+    doc.setFontSize(26);
+    doc.setTextColor(...(tpl === 'modern' ? [255,255,255] : titleColor));
+    doc.text(cert.studentName, 148.5, 78, { align: 'center' });
+
+    // Course
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(11);
+    doc.setTextColor(...textColor);
+    doc.text('has successfully completed', 148.5, 92, { align: 'center' });
+
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(16);
+    doc.text(cert.courseName, 148.5, 104, { align: 'center' });
+
+    if (cert.grade) {
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(10);
+      doc.text(`Grade: ${cert.grade}`, 148.5, 116, { align: 'center' });
+    }
+
+    // Divider
+    doc.line(110, 122, 187, 122);
+
+    // Signature & Date
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(9);
+    doc.text('Authorized Signature', 90, 145, { align: 'center' });
+    doc.text(brandingData.orgName || 'SkillAdmin Platform', 90, 151, { align: 'center' });
+    doc.line(60, 140, 120, 140);
+
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(11);
+    doc.text(cert.issueDate, 207, 141, { align: 'center' });
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(9);
+    doc.text('Issue Date', 207, 148, { align: 'center' });
+
+    // Footer
+    const footer = brandingData.footer || 'Verify at skilladmin.com/verify';
+    doc.setFontSize(8);
+    doc.setTextColor(150, 150, 150);
+    doc.text(`ID: ${cert.certificateId}  |  ${footer}`, 148.5, 195, { align: 'center' });
+
+    doc.save(`certificate_${cert.certificateId}.pdf`);
+    showToast('PDF downloaded successfully!', 'success');
+  } catch (err) {
+    console.error(err);
+    showToast('PDF generation failed. Check console.', 'error');
+  }
+}
+
+function downloadCertByID(certId) {
+  const cert = issuedCertificates.find(c => c.certificateId === certId);
+  if (!cert) return;
+  currentPreviewCert = cert;
+  downloadCertPDF();
+}
+
+/* ═══════════════════════════════════════════════════════
+   TEMPLATE MANAGEMENT
+═══════════════════════════════════════════════════════ */
+function selectTemplate(tpl) {
+  document.querySelectorAll('.template-card').forEach(c => c.classList.remove('selected'));
+  document.getElementById('tpl-card-' + tpl)?.classList.add('selected');
+}
+
+function setDefaultTemplate(tpl) {
+  activeTemplate = tpl;
+  persistData();
+  applyActiveTemplateUI();
+  showToast(`"${tpl}" set as the default template!`, 'success');
+}
+
+function applyActiveTemplateUI() {
+  const all = ['professional','modern','classic'];
+  all.forEach(t => {
+    const card = document.getElementById('tpl-card-' + t);
+    const badge = document.getElementById('tpl-badge-' + t);
+    if (!card || !badge) return;
+    if (t === activeTemplate) {
+      card.classList.add('default-active');
+      badge.className = 'badge badge-green';
+      badge.textContent = 'Default';
+    } else {
+      card.classList.remove('default-active');
+      badge.className = 'badge badge-amber';
+      badge.textContent = 'Inactive';
+    }
+  });
+  const tplSel = document.getElementById('settings-default-tpl');
+  if (tplSel) tplSel.value = activeTemplate;
+}
+
+/* ═══════════════════════════════════════════════════════
+   EDIT DESIGN MODAL
+═══════════════════════════════════════════════════════ */
+function openEditDesign(tpl) {
+  document.getElementById('design-title').value = designSettings.title;
+  document.getElementById('design-subtitle').value = designSettings.subtitle;
+  document.getElementById('design-institution').value = designSettings.institution;
+  document.getElementById('design-font').value = designSettings.font;
+  document.getElementById('design-title-color').value = designSettings.titleColor;
+  document.getElementById('design-text-color').value = designSettings.textColor;
+  document.getElementById('design-qr').checked = designSettings.qr;
+  document.getElementById('design-seal').value = designSettings.seal;
+  refreshDesignPreview(tpl || activeTemplate);
+  openModal('modal-edit-design');
+
+  // Live preview updates
+  ['design-title','design-subtitle','design-institution','design-font','design-title-color','design-text-color','design-seal'].forEach(id => {
+    document.getElementById(id).oninput = () => refreshDesignPreview(tpl || activeTemplate);
+  });
+}
+
+function refreshDesignPreview(tpl) {
+  const container = document.getElementById('design-preview-cert');
+  if (!container) return;
+  const tmpDs = {
+    title: document.getElementById('design-title').value,
+    subtitle: document.getElementById('design-subtitle').value,
+    institution: document.getElementById('design-institution').value,
+    font: document.getElementById('design-font').value,
+    titleColor: document.getElementById('design-title-color').value,
+    textColor: document.getElementById('design-text-color').value,
+    logoData: designSettings.logoData,
+    signatureData: designSettings.signatureData,
+    qr: document.getElementById('design-qr').checked,
+    seal: document.getElementById('design-seal').value
+  };
+  const prevDs = {...designSettings};
+  Object.assign(designSettings, tmpDs);
+  container.outerHTML; // noop, just to force update
+  const parent = document.getElementById('design-live-preview');
+  parent.innerHTML = `<div style="background:#f0ede4;padding:16px;border-radius:var(--radius-md)"><div id="design-preview-cert" class="cert-preview template-${tpl}" style="font-size:55%;padding:20px">${buildCertHTML({studentName:'Sample Student',courseName:'Sample Course',issueDate:'2026-05-23',certificateId:'CERT-DEMO-0001',grade:'A (Excellent)',template:tpl}, tpl, 0.6)}</div></div>`;
+  Object.assign(designSettings, prevDs);
+}
+
+function previewDesignLogo(input) {
+  if (!input.files[0]) return;
+  const reader = new FileReader();
+  reader.onload = e => { designSettings.logoData = e.target.result; refreshDesignPreview(activeTemplate); };
+  reader.readAsDataURL(input.files[0]);
+}
+
+function previewDesignSignature(input) {
+  if (!input.files[0]) return;
+  const reader = new FileReader();
+  reader.onload = e => { designSettings.signatureData = e.target.result; refreshDesignPreview(activeTemplate); };
+  reader.readAsDataURL(input.files[0]);
+}
+
+function saveDesignChanges() {
+  designSettings = {
+    title: document.getElementById('design-title').value,
+    subtitle: document.getElementById('design-subtitle').value,
+    institution: document.getElementById('design-institution').value,
+    font: document.getElementById('design-font').value,
+    titleColor: document.getElementById('design-title-color').value,
+    textColor: document.getElementById('design-text-color').value,
+    logoData: designSettings.logoData,
+    signatureData: designSettings.signatureData,
+    qr: document.getElementById('design-qr').checked,
+    seal: document.getElementById('design-seal').value
+  };
+  persistData();
+  closeModal('modal-edit-design');
+  showToast('Design changes saved!', 'success');
+}
+
+/* ═══════════════════════════════════════════════════════
+   BACKGROUND UPLOAD
+═══════════════════════════════════════════════════════ */
+function handleBgUpload(input) {
+  const file = input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    uploadedBackground = e.target.result;
+    showBgPreview(uploadedBackground);
+    persistData();
+    showToast('Background uploaded and applied!', 'success');
+  };
+  reader.readAsDataURL(file);
+}
+
+function handleBgDrop(e) {
+  e.preventDefault();
+  document.getElementById('drop-inner').classList.remove('dragging');
+  const file = e.dataTransfer.files[0];
+  if (!file || !file.type.match(/image\/.+/)) { showToast('Please drop an image file (PNG or JPG).', 'error'); return; }
+  const reader = new FileReader();
+  reader.onload = ev => {
+    uploadedBackground = ev.target.result;
+    showBgPreview(uploadedBackground);
+    persistData();
+    showToast('Background uploaded via drag & drop!', 'success');
+  };
+  reader.readAsDataURL(file);
+}
+
+function showBgPreview(src) {
+  const area = document.getElementById('bg-preview-area');
+  const img = document.getElementById('bg-preview-img');
+  if (area && img) { img.src = src; area.style.display = 'block'; }
+}
+
+function applyBackgroundToTemplate() {
+  showToast(`Background applied to "${activeTemplate}" template!`, 'success');
+}
+
+function clearBackground() {
+  uploadedBackground = null;
+  const area = document.getElementById('bg-preview-area');
+  if (area) area.style.display = 'none';
+  persistData();
+  showToast('Background removed.', 'info');
+}
+
+function previewBrandAsset(input, previewId) {
+  const file = input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    const img = document.getElementById(previewId);
+    if (img) { img.src = e.target.result; img.style.display = 'block'; }
+  };
+  reader.readAsDataURL(file);
+}
+
+/* ═══════════════════════════════════════════════════════
+   BRANDING SETTINGS
+═══════════════════════════════════════════════════════ */
+function saveBrandingSettings() {
+  brandingData = {
+    orgName: document.getElementById('brand-org-name')?.value,
+    color: document.getElementById('brand-color')?.value,
+    footer: document.getElementById('brand-footer')?.value,
+    seal: document.getElementById('brand-seal')?.value,
+    autoGen: document.getElementById('settings-auto-gen')?.checked,
+    minCompletion: document.getElementById('settings-min-completion')?.value,
+    defaultTemplate: document.getElementById('settings-default-tpl')?.value,
+    embedQR: document.getElementById('settings-qr-embed')?.checked,
+  };
+  if (brandingData.defaultTemplate) {
+    setDefaultTemplate(brandingData.defaultTemplate);
+  }
+  persistData();
+  showToast('All branding preferences saved!', 'success');
+}
+
+/* ═══════════════════════════════════════════════════════
+   VERIFICATION
+═══════════════════════════════════════════════════════ */
+function verifyCertificate() {
+  const val = document.getElementById('verify-input').value.trim();
+  const resCard = document.getElementById('verify-result-card');
+  if (!val) { showToast('Please enter a Certificate ID.', 'error'); return; }
+
+  const cert = issuedCertificates.find(c => c.certificateId.toLowerCase() === val.toLowerCase());
+
+  if (cert) {
+    const isValid = cert.status === 'Valid';
+    const color = isValid ? 'var(--accent-green)' : 'var(--accent-red)';
+    const badge = isValid ? 'badge-green' : 'badge-red';
+    resCard.style.background = 'var(--bg-primary)';
+    resCard.innerHTML = `
+      <div style="color:${color};margin-bottom:8px">
+        <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          ${isValid ? '<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>' : '<circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/>'}
+        </svg>
+      </div>
+      <div class="item-name" style="font-size:14px;margin-bottom:4px">Status: <span class="badge ${badge}">${cert.status}</span></div>
+      <div style="font-size:10px;font-family:monospace;color:var(--text-secondary);margin-bottom:10px">${cert.certificateId}</div>
+      <div style="font-size:12px;text-align:left;width:100%;padding-top:10px;border-top:0.5px solid var(--border-light)">
+        <div style="margin-bottom:5px"><strong>Student:</strong> ${cert.studentName}</div>
+        <div style="margin-bottom:5px"><strong>Course:</strong> ${cert.courseName}</div>
+        <div style="margin-bottom:5px"><strong>Issued:</strong> ${cert.issueDate}</div>
+        <div><strong>Grade:</strong> ${cert.grade||'—'}</div>
+      </div>`;
+    showToast('Certificate record verified.', 'success');
+  } else {
+    resCard.style.background = 'var(--accent-red-light)';
+    resCard.innerHTML = `
+      <div style="color:var(--accent-red);margin-bottom:8px">
+        <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      </div>
+      <div class="item-name" style="font-size:14px;color:var(--accent-red);margin-bottom:4px">Invalid Certificate</div>
+      <div style="font-size:11px;color:var(--text-secondary)">No record found for: "<strong>${val}</strong>"</div>`;
+    showToast('Verification failed — invalid ID.', 'error');
+  }
+}
+
+/* ═══════════════════════════════════════════════════════
+   EXPORT CSV
+═══════════════════════════════════════════════════════ */
+function exportCSV() {
+  if (!issuedCertificates.length) { showToast('No records to export.', 'error'); return; }
+  const header = ['Certificate ID','Student Name','Email','Course','Issue Date','Grade','Template','Status'];
+  const rows = issuedCertificates.map(c => [
+    c.certificateId, c.studentName, c.studentEmail||'', c.courseName, c.issueDate, c.grade||'', c.template||'', c.status
+  ].map(v => `"${String(v).replace(/"/g,'""')}"`).join(','));
+  const csv = [header.join(','), ...rows].join('\n');
+  const blob = new Blob([csv], {type:'text/csv'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `certificates_${new Date().toISOString().split('T')[0]}.csv`;
+  a.click();
+  showToast('History exported as CSV!', 'success');
+}
+
+/* ═══════════════════════════════════════════════════════
+   STUDENT SIDE PANEL
+═══════════════════════════════════════════════════════ */
+function openStudentPanel(studentId) {
+  const student = globalStudents.find(s => s.id === studentId);
+  if (!student) return;
+  currentlySelectedStudentId = studentId;
+
+  document.getElementById('p-avatar').textContent = (student.name||'U').substring(0,2).toUpperCase();
+  document.getElementById('p-name').textContent = student.name;
+  document.getElementById('p-fullname').textContent = student.name;
+  document.getElementById('p-email').textContent = student.email || 'N/A';
+  document.getElementById('p-joined').textContent = student.joinedDate || '2026-01-10';
+
+  const badgeEl = document.getElementById('p-status-badge');
+  const statusTextEl = document.getElementById('p-status-text');
+  const blockBtn = document.getElementById('p-ctrl-block');
+
+  if (student.status === 'Blocked') {
+    badgeEl.className = 'badge badge-red'; badgeEl.textContent = 'Blocked';
+    statusTextEl.textContent = 'Blocked';
+    blockBtn.textContent = 'Unblock Student'; blockBtn.style.color = 'var(--accent-green)'; blockBtn.style.borderColor = 'var(--accent-green-light)';
+  } else {
+    badgeEl.className = 'badge badge-green'; badgeEl.textContent = 'Active';
+    statusTextEl.textContent = 'Active';
+    blockBtn.textContent = 'Block Student'; blockBtn.style.color = 'var(--accent-amber)'; blockBtn.style.borderColor = 'var(--accent-amber-light)';
+  }
+
+  document.getElementById('p-course-title').textContent = student.currentCourse || 'Unassigned';
+  document.getElementById('p-progress-text').textContent = (student.progress||0) + '%';
+  document.getElementById('p-progress-fill').style.width = (student.progress||0) + '%';
+  const stepsTotal = 24;
+  const stepsCompleted = Math.round(((student.progress||0)/100)*stepsTotal);
+  document.getElementById('p-completed-lessons').textContent = `• Completed ${stepsCompleted} of ${stepsTotal} learning units`;
+  document.getElementById('p-pre-test').textContent = (student.preTestScore||0) + '%';
+  document.getElementById('p-post-test').textContent = (student.postTestScore||0) + '%';
+  document.getElementById('p-attempts').innerHTML = `• Pre-test: 1 attempt on ${student.preTestDate||'—'}<br>• Post-test: ${student.progress>=100?'Last on '+student.postTestDate:'Not attempted yet'}`;
+
+  const certActionBtn = document.getElementById('p-cert-action');
+  const certStatus = document.getElementById('p-cert-status');
+  const certId = document.getElementById('p-cert-id');
+  if (student.progress >= 100) {
+    const existing = issuedCertificates.find(c => c.studentName === student.name);
+    certStatus.textContent = 'Eligible — Course Completed';
+    certId.textContent = existing ? `ID: ${existing.certificateId}` : 'ID: NOT YET ISSUED';
+    certActionBtn.textContent = existing ? 'View Certificate' : 'Issue Now';
+    certActionBtn.onclick = existing
+      ? () => { closeStudentPanel(); openCertDetailModal(existing.certificateId); }
+      : () => {
+          closeStudentPanel();
+          populateGenerateForm();
+          setTimeout(() => {
+            const sel = document.getElementById('gen-student');
+            if (sel) sel.value = student.id;
+          }, 100);
+          openModal('modal-generate');
+        };
+  } else {
+    certStatus.textContent = 'Not Eligible (Incomplete Course)';
+    certId.textContent = 'ID: NOT GENERATED';
+    certActionBtn.textContent = 'Locked';
+    certActionBtn.onclick = () => showToast('Student has not completed the course yet.', 'error');
+  }
+
+  document.getElementById('p-last-login').textContent = student.lastLogin || '—';
+  document.getElementById('p-time-spent').textContent = student.timeSpent || '—';
+  document.getElementById('p-videos-watched').textContent = `${stepsCompleted} of ${stepsTotal} interactive elements`;
+
+  document.getElementById('student-panel').classList.add('open');
+  document.getElementById('panel-overlay').classList.add('show');
+}
+
+function closeStudentPanel() {
+  document.getElementById('student-panel').classList.remove('open');
+  document.getElementById('panel-overlay').classList.remove('show');
+  currentlySelectedStudentId = null;
+}
+
+function toggleStudentStatus() {
+  if (!currentlySelectedStudentId) return;
+  const student = globalStudents.find(s => s.id === currentlySelectedStudentId);
+  if (!student) return;
+  student.status = student.status === 'Blocked' ? 'Active' : 'Blocked';
+  showToast(`Account status: ${student.status}`, student.status === 'Blocked' ? 'error' : 'success');
+  openStudentPanel(currentlySelectedStudentId);
+  renderStudentsInterface();
+}
+
+function resetStudentPassword() {
+  if (!currentlySelectedStudentId) return;
+  const student = globalStudents.find(s => s.id === currentlySelectedStudentId);
+  if (confirm(`Send password reset email to ${student.email}?`)) showToast(`Reset link sent to ${student.email}`, 'success');
+}
+
+function deleteStudentFromPanel() {
+  if (!currentlySelectedStudentId) return;
+  const student = globalStudents.find(s => s.id === currentlySelectedStudentId);
+  if (confirm(`PERMANENT: Delete all records for ${student.name}?`)) {
+    globalStudents = globalStudents.filter(s => s.id !== currentlySelectedStudentId);
+    closeStudentPanel();
+    renderStudentsInterface();
+    showToast('Student profile permanently deleted.', 'error');
+  }
+}
+
+/* ═══════════════════════════════════════════════════════
+   RENDER MAIN VIEWS
+═══════════════════════════════════════════════════════ */
+function renderStudentsInterface() {
+  const total = globalStudents.length;
+  const completed = globalStudents.filter(s => s.progress >= 100).length;
+  document.getElementById('stat-total-students').textContent = total;
+  document.getElementById('stat-completion-rate').textContent = total > 0 ? Math.round((completed/total)*100) + '%' : '0%';
+  document.getElementById('stat-pending-certs').textContent = issuedCertificates.filter(c=>c.status==='Valid').length;
+  document.getElementById('cert-badge').textContent = completed;
+
+  const recentList = document.getElementById('dashboard-recent-list');
+  recentList.innerHTML = globalStudents.slice(0,5).map(s => `
+    <div class="data-row">
+      <div class="mini-avatar" style="background:var(--accent-blue-light);color:var(--accent-blue)">${(s.name||'U').charAt(0)}</div>
+      <div style="flex:1"><div class="item-name">${s.name||'Unknown'}</div><div class="item-sub">${s.currentCourse||'Not Enrolled'}</div></div>
+      <div class="progress-bar"><div class="progress-fill" style="width:${s.progress||0}%;background:var(--accent-blue)"></div></div>
+      <div class="prog-val">${s.progress||0}%</div>
+    </div>`).join('');
+
+  const fullList = document.getElementById('full-student-list');
+  fullList.innerHTML = globalStudents.map(s => {
+    const bc = s.status==='Blocked' ? 'badge-red' : (s.progress>=100 ? 'badge-green' : 'badge-blue');
+    const sl = s.status==='Blocked' ? 'Blocked' : (s.progress>=100 ? 'Completed' : 'Active');
+    return `<tr>
+      <td><div class="item-name">${s.name||'N/A'}</div><div class="item-sub">${s.email||''}</div></td>
+      <td>${s.currentCourse||'—'}</td>
+      <td>${s.preTestScore||0}%</td>
+      <td style="color:var(--accent-green);font-weight:600">${s.postTestScore||0}%</td>
+      <td><div style="display:flex;align-items:center;gap:6px"><div class="progress-bar"><div class="progress-fill" style="width:${s.progress||0}%;background:var(--accent-blue)"></div></div><span>${s.progress||0}%</span></div></td>
+      <td><span class="badge ${bc}">${sl}</span></td>
+      <td><button class="btn-tiny" onclick="openStudentPanel('${s.id}')">View</button></td>
+    </tr>`;
+  }).join('');
+
+  renderCertApprovals();
+}
+
+function renderCertApprovals() {
+  const certTable = document.getElementById('certification-table-body');
+  if (!certTable) return;
+  const eligible = globalStudents.filter(s => s.progress >= 100);
+  if (!eligible.length) {
+    certTable.innerHTML = `<tr><td colspan="6"><div class="empty-state"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="8" r="6"/><path d="M5.2 20a7 7 0 0 1 13.6 0"/></svg><p>No students eligible for certification yet.</p></div></td></tr>`;
+    return;
+  }
+  certTable.innerHTML = eligible.map(s => {
+    const existing = issuedCertificates.find(c => c.studentName === s.name);
+    const statusBadge = existing ? '<span class="badge badge-green">Issued</span>' : '<span class="badge badge-amber">Pending</span>';
+    const actionBtn = existing
+      ? `<button class="btn-tiny" onclick="openCertDetailModal('${existing.certificateId}')">View</button>`
+      : `<button class="btn-tiny" onclick="quickIssueCert('${s.id}')">Issue Cert</button>`;
+    return `<tr>
+      <td style="font-weight:500">${s.name}</td>
+      <td>${s.currentCourse||'—'}</td>
+      <td style="color:var(--accent-green);font-weight:600">${s.postTestScore||0}%</td>
+      <td>100%</td>
+      <td>${statusBadge}</td>
+      <td>${actionBtn}</td>
+    </tr>`;
+  }).join('');
+}
+
+function quickIssueCert(studentId) {
+  const student = globalStudents.find(s => s.id === studentId);
+  if (!student) return;
+  const newCert = {
+    certificateId: generateCertId(),
+    studentName: student.name,
+    studentEmail: student.email,
+    courseName: student.currentCourse || 'General Course',
+    issueDate: new Date().toISOString().split('T')[0],
+    grade: 'A (Excellent)',
+    template: activeTemplate,
+    status: 'Valid'
+  };
+  issuedCertificates.unshift(newCert);
+  persistData();
+  renderStudentsInterface();
+  renderIssuedCertificates(issuedCertificates);
+  updateDashboard();
+  showToast(`Certificate issued to ${student.name}!`, 'success');
+}
+
+function updateDashboard() {
+  const valid = issuedCertificates.filter(c => c.status === 'Valid').length;
+  const revoked = issuedCertificates.filter(c => c.status === 'Revoked').length;
+  const pending = globalStudents.filter(s => s.progress >= 100 && !issuedCertificates.find(c => c.studentName === s.name)).length;
+  const thisMonth = issuedCertificates.filter(c => c.issueDate && c.issueDate.startsWith('2026-05')).length;
+
+  const el = id => document.getElementById(id);
+  el('stat-pending-certs') && (el('stat-pending-certs').textContent = valid);
+  el('stat-this-month') && (el('stat-this-month').textContent = thisMonth);
+  el('stat-pending-approvals') && (el('stat-pending-approvals').textContent = pending);
+  el('stat-revoked') && (el('stat-revoked').textContent = revoked);
+
+  // Recently issued
+  const recentCerts = document.getElementById('dashboard-recent-certs');
+  if (recentCerts) {
+    if (!issuedCertificates.length) {
+      recentCerts.innerHTML = '<div class="empty-state"><p>No certificates issued yet.</p></div>';
+    } else {
+      recentCerts.innerHTML = issuedCertificates.slice(0,5).map(c => `
+        <div class="recent-cert-item">
+          <div class="mini-avatar" style="background:var(--accent-green-light);color:var(--accent-green)">✓</div>
+          <div style="flex:1">
+            <div class="item-name">${c.studentName}</div>
+            <div class="item-sub">${c.courseName}</div>
+          </div>
+          <div style="text-align:right">
+            <div style="font-size:10px;font-family:monospace;color:var(--accent-blue)">${c.certificateId}</div>
+            <div class="item-sub">${c.issueDate}</div>
+          </div>
+        </div>`).join('');
+    }
+  }
+}
+
+/* ═══════════════════════════════════════════════════════
+   FEEDBACK
+═══════════════════════════════════════════════════════ */
+function renderFeedback(feedbacks) {
+  const container = document.getElementById('feedback-list-container');
+  if (!container) return;
+  if (!feedbacks.length) {
+    container.innerHTML = `<div class="empty-state"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><p>No student feedback available.</p></div>`;
+    return;
+  }
+  container.innerHTML = feedbacks.map((f,i) => `
+    <div class="data-row" id="feedback-row-${i}">
+      <div class="mini-avatar" style="background:var(--accent-blue-light);color:var(--accent-blue)">${f.studentName.charAt(0)}</div>
+      <div style="flex:1"><div class="item-name">${f.studentName}</div><div class="item-sub">"${f.message}"</div></div>
+      <div style="font-size:11px;color:var(--text-tertiary);margin-right:12px">${f.timeAgo}</div>
+      <button class="btn-tiny" onclick="archiveFeedback(${i})">Archive</button>
+    </div>`).join('');
+}
+
+function archiveFeedback(index) {
+  studentFeedbacks.splice(index, 1);
+  renderFeedback(studentFeedbacks);
+  showToast('Feedback archived.');
+}
+
+/* ═══════════════════════════════════════════════════════
+   SETTINGS
+═══════════════════════════════════════════════════════ */
+function saveSettings() { showToast('Settings saved successfully!', 'success'); }
+function handleLogout() {
+  if (confirm('Log out of SkillAdmin?')) { showToast('Logging out…'); setTimeout(() => { window.location.href = '/login'; }, 1000); }
+}
+
+/* ═══════════════════════════════════════════════════════
+   INITIALIZATION
+═══════════════════════════════════════════════════════ */
+async function loadDashboardData() {
+  loadPersistedData();
+
+  // Apply dark mode preference
+  if (lsLoad('dark_mode', false)) document.body.classList.add('dark-mode');
+
+  try {
+    const response = await fetch('/api/admin/recent-activity');
+    if (!response.ok) throw new Error('Offline');
+    const students = await response.json();
+    globalStudents = students.map((s,idx) => ({
+      id: s.id || `std-${idx+101}`,
+      name: s.name || 'Unknown Student',
+      email: s.email || 'no-email@platform.com',
+      status: s.status || 'Active',
+      currentCourse: s.currentCourse || 'Python Basics',
+      progress: s.progress || 0,
+      preTestScore: s.preTestScore || 0,
+      postTestScore: s.postTestScore || 0,
+      preTestDate: s.preTestDate || '2026-03-05',
+      postTestDate: s.postTestDate || '2026-04-12',
+      lastLogin: s.lastLogin || '2026-05-01 10:22',
+      timeSpent: s.timeSpent || '11 hours',
+      joinedDate: s.joinedDate || '2026-02-10'
+    }));
+  } catch(err) {
+    // Fallback mock data
+    if (!globalStudents.length) {
+      globalStudents = [
+        { id:'usr-001', name:'John Doe', email:'john.doe@gmail.com', status:'Active', currentCourse:'Advanced Python Patterns', progress:100, preTestScore:65, postTestScore:92, preTestDate:'2026-02-22', postTestDate:'2026-03-24', lastLogin:'2026-05-04 18:30', timeSpent:'21.4 hours', joinedDate:'2026-02-10' },
+        { id:'usr-002', name:'Jane Smith', email:'janesmith22@outlook.com', status:'Active', currentCourse:'Web Development Masterclass', progress:45, preTestScore:40, postTestScore:0, preTestDate:'2026-04-01', postTestDate:'—', lastLogin:'2026-05-05 15:10', timeSpent:'8.2 hours', joinedDate:'2026-03-28' },
+        { id:'usr-003', name:'Mike Johnson', email:'mjohnson@edu.in', status:'Blocked', currentCourse:'UI/UX Design Fundamentals', progress:10, preTestScore:35, postTestScore:0, preTestDate:'2026-04-15', postTestDate:'—', lastLogin:'2026-04-20 09:12', timeSpent:'1.5 hours', joinedDate:'2026-04-11' },
+        { id:'usr-004', name:'Priya Sharma', email:'priya.sharma@techcorp.in', status:'Active', currentCourse:'Data Science Essentials', progress:100, preTestScore:72, postTestScore:95, preTestDate:'2026-03-10', postTestDate:'2026-04-20', lastLogin:'2026-05-06 10:00', timeSpent:'30.2 hours', joinedDate:'2026-01-15' }
+      ];
+    }
+    if (!issuedCertificates.length) {
+      issuedCertificates = [
+        { studentName:'John Doe', studentEmail:'john.doe@gmail.com', courseName:'Advanced Python Patterns', certificateId:'CERT-992A-4811', issueDate:'2026-05-01', grade:'A+ (Distinction)', template:'professional', status:'Valid' },
+        { studentName:'Priya Sharma', studentEmail:'priya.sharma@techcorp.in', courseName:'Data Science Essentials', certificateId:'CERT-881B-3322', issueDate:'2026-05-10', grade:'A (Excellent)', template:'modern', status:'Valid' }
+      ];
+    }
+    if (!studentFeedbacks.length) {
+      studentFeedbacks = [
+        { studentName:'Jane Smith', message:'The Python patterns course has excellent structured exercises!', timeAgo:'2 hours ago' },
+        { studentName:'Mike Johnson', message:'Please update the grading on Unit 4 Quiz.', timeAgo:'3 days ago' }
+      ];
+    }
+  }
+
+  renderStudentsInterface();
+  renderIssuedCertificates(issuedCertificates);
+  renderFeedback(studentFeedbacks);
+  updateDashboard();
+  applyActiveTemplateUI();
+
+  // Restore uploaded background preview
+  if (uploadedBackground) showBgPreview(uploadedBackground);
+}
+
+window.onload = loadDashboardData;
+</script>
+</body>
+</html>

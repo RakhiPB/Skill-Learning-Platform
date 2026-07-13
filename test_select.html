@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SkillUp | Select Courses for Final Test</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --indigo: #6366f1; --violet: #8b5cf6; --sky: #0ea5e9;
+  --text-dark: #0f172a; --text-mid: #475569; --text-soft: #94a3b8;
+  --bg: linear-gradient(135deg, #e8eeff 0%, #f3eeff 40%, #e0f2fe 100%);
+  --white: #fff;
+  --shadow-sm: 0 2px 12px rgba(99,102,241,0.08);
+  --shadow-md: 0 8px 32px rgba(99,102,241,0.14);
+  --shadow-lg: 0 20px 60px rgba(99,102,241,0.18);
+  --radius: 20px;
+}
+
+html { scroll-behavior: smooth; }
+body { font-family: 'Outfit', sans-serif; background: var(--bg); min-height: 100vh; color: var(--text-dark); }
+
+/* Ambient shapes */
+.bg-shape { position: fixed; border-radius: 50%; filter: blur(70px); pointer-events: none; z-index: 0; }
+.s1 { width: 500px; height: 500px; background: rgba(99,102,241,0.13); top: -150px; right: -100px; animation: drift 20s ease-in-out infinite alternate; }
+.s2 { width: 380px; height: 380px; background: rgba(139,92,246,0.10); bottom: -80px; left: -80px; animation: drift 24s ease-in-out infinite alternate-reverse; }
+@keyframes drift { 0%{transform:translate(0,0) scale(1)} 100%{transform:translate(30px,40px) scale(1.08)} }
+
+/* Nav */
+nav {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 6%; height: 68px; position: sticky; top: 0; z-index: 100;
+  background: rgba(255,255,255,0.75); backdrop-filter: blur(20px);
+  border-bottom: 1px solid rgba(99,102,241,0.10);
+  box-shadow: 0 2px 24px rgba(99,102,241,0.06);
+}
+.logo { font-family: 'Sora', sans-serif; font-size: 1.5rem; font-weight: 800;
+  background: linear-gradient(135deg, var(--indigo), var(--violet));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+  cursor: pointer; text-decoration: none; }
+.nav-back { display: flex; align-items: center; gap: 6px; font-size: 0.85rem; font-weight: 600;
+  color: var(--text-mid); background: none; border: none; cursor: pointer; padding: 0.4rem 0.8rem;
+  border-radius: 10px; transition: all 0.2s; }
+.nav-back:hover { color: var(--indigo); background: rgba(99,102,241,0.08); }
+
+/* Page */
+.page { max-width: 860px; margin: 0 auto; padding: 3rem 6% 5rem; position: relative; z-index: 1; }
+
+.page-eyebrow { display: inline-flex; align-items: center; gap: 6px; font-size: 0.72rem; font-weight: 700;
+  letter-spacing: 2px; text-transform: uppercase; color: var(--indigo); margin-bottom: 0.5rem; }
+.page-title { font-family: 'Sora', sans-serif; font-size: clamp(1.8rem, 4vw, 2.6rem); font-weight: 800;
+  letter-spacing: -1px; margin-bottom: 0.4rem; }
+.page-title span { background: linear-gradient(135deg, var(--indigo), var(--violet));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+.page-sub { font-size: 0.95rem; color: var(--text-mid); margin-bottom: 2.5rem; line-height: 1.65; }
+
+/* Courses Grid */
+.courses-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.2rem; margin-bottom: 2.5rem; }
+
+.course-card {
+  background: #fff; border-radius: var(--radius); padding: 1.5rem 1.4rem;
+  border: 2px solid rgba(99,102,241,0.08); box-shadow: var(--shadow-sm);
+  cursor: pointer; transition: all 0.3s cubic-bezier(0.22,1,0.36,1);
+  position: relative; overflow: hidden; user-select: none;
+}
+.course-card::before { content: ''; position: absolute; inset: 0; opacity: 0; transition: opacity 0.3s; border-radius: 18px; }
+.course-card:hover { transform: translateY(-6px); box-shadow: var(--shadow-md); }
+.course-card.selected { border-color: var(--course-color, var(--indigo)); box-shadow: 0 0 0 3px rgba(var(--course-color-rgb, 99,102,241), 0.15), var(--shadow-md); }
+.course-card.selected::before { opacity: 0.04; background: var(--course-color, var(--indigo)); }
+
+.course-icon { width: 48px; height: 48px; border-radius: 14px; display: flex; align-items: center;
+  justify-content: center; font-size: 1.4rem; margin-bottom: 1rem;
+  background: rgba(99,102,241,0.10); transition: transform 0.3s; }
+.course-card:hover .course-icon { transform: scale(1.1) rotate(-4deg); }
+.course-card.selected .course-icon { background: var(--course-color, var(--indigo)); }
+
+.course-name { font-family: 'Sora', sans-serif; font-size: 0.98rem; font-weight: 700; color: var(--text-dark); margin-bottom: 0.3rem; }
+.course-qs { font-size: 0.78rem; color: var(--text-soft); font-weight: 500; }
+
+.check-badge {
+  position: absolute; top: 1rem; right: 1rem;
+  width: 24px; height: 24px; border-radius: 50%;
+  background: var(--course-color, var(--indigo));
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.7rem; color: #fff; font-weight: 700;
+  opacity: 0; transform: scale(0.5); transition: all 0.25s cubic-bezier(0.22,1,0.36,1);
+}
+.course-card.selected .check-badge { opacity: 1; transform: scale(1); }
+
+/* Info bar */
+.info-bar {
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem;
+  background: rgba(255,255,255,0.8); backdrop-filter: blur(16px);
+  border: 1px solid rgba(99,102,241,0.12); border-radius: var(--radius);
+  padding: 1.2rem 1.6rem; margin-bottom: 2rem;
+  box-shadow: var(--shadow-sm);
+}
+.info-item { display: flex; align-items: center; gap: 8px; }
+.info-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--indigo); }
+.info-label { font-size: 0.82rem; color: var(--text-mid); font-weight: 500; }
+.info-val { font-size: 0.82rem; color: var(--text-dark); font-weight: 700; }
+
+.selection-count {
+  font-size: 0.85rem; color: var(--indigo); font-weight: 700;
+  background: rgba(99,102,241,0.08); padding: 0.35rem 0.9rem; border-radius: 100px;
+  transition: all 0.3s;
+}
+
+/* Start button */
+.btn-wrap { display: flex; justify-content: center; }
+.btn-start {
+  display: inline-flex; align-items: center; gap: 10px;
+  background: linear-gradient(135deg, var(--indigo), var(--violet));
+  color: #fff; padding: 0.95rem 2.8rem; border-radius: 14px; border: none;
+  cursor: pointer; font-family: 'Outfit', sans-serif; font-weight: 700; font-size: 1rem;
+  box-shadow: 0 8px 24px rgba(99,102,241,0.30); transition: all 0.3s; letter-spacing: 0.3px;
+}
+.btn-start:hover { transform: translateY(-3px); box-shadow: 0 14px 36px rgba(99,102,241,0.40); }
+.btn-start:disabled { opacity: 0.45; cursor: not-allowed; transform: none !important; }
+.btn-start .arrow { transition: transform 0.25s; font-size: 1.1rem; }
+.btn-start:not(:disabled):hover .arrow { transform: translateX(5px); }
+
+/* Error msg */
+.err-msg { text-align: center; color: #ef4444; font-size: 0.85rem; font-weight: 600; margin-top: 1rem; min-height: 20px; }
+
+/* Toast */
+#toast { position: fixed; bottom: 2rem; right: 2rem; padding: 0.9rem 1.3rem; border-radius: 14px;
+  font-size: 0.88rem; font-weight: 600; z-index: 9999; transform: translateY(80px) scale(0.95); opacity: 0;
+  transition: all 0.4s cubic-bezier(0.22,1,0.36,1); display: flex; align-items: center; gap: 8px;
+  backdrop-filter: blur(16px); box-shadow: 0 12px 36px rgba(0,0,0,0.12); max-width: 300px; }
+#toast.show { transform: translateY(0) scale(1); opacity: 1; }
+#toast.error { background: rgba(239,68,68,0.95); color:#fff; }
+#toast.info  { background: rgba(99,102,241,0.95); color:#fff; }
+
+@media (max-width: 640px) {
+  nav { padding: 0 4%; }
+  .page { padding: 2rem 4% 4rem; }
+  .info-bar { flex-direction: column; align-items: flex-start; }
+}
+</style>
+</head>
+<body>
+
+<div class="bg-shape s1"></div>
+<div class="bg-shape s2"></div>
+<div id="toast"></div>
+
+<nav>
+  <a class="logo" href="dashboard.html">SkillUp ✦</a>
+  <button class="nav-back" onclick="history.back()">← Back to Dashboard</button>
+</nav>
+
+<div class="page">
+  <div class="page-eyebrow">🎯 Final Assessment</div>
+  <h1 class="page-title">Select Your <span>Courses</span></h1>
+  <p class="page-sub">Choose the courses you've studied. The test will contain <strong>50 questions</strong> mixed only from your selected courses — no other topics will appear.</p>
+
+  <!-- Info bar -->
+  <div class="info-bar">
+    <div class="info-item"><div class="info-dot"></div><div class="info-label">Total Questions:</div><div class="info-val">50</div></div>
+    <div class="info-item"><div class="info-dot" style="background:#10b981"></div><div class="info-label">Time Limit:</div><div class="info-val">20 Minutes</div></div>
+    <div class="info-item"><div class="info-dot" style="background:#f59e0b"></div><div class="info-label">Navigate:</div><div class="info-val">Next & Previous</div></div>
+    <div class="selection-count" id="selCount">0 courses selected</div>
+  </div>
+
+  <!-- Courses will be injected here -->
+  <div class="courses-grid" id="coursesGrid">
+    <div style="text-align:center;color:var(--text-soft);font-size:0.9rem;padding:2rem;grid-column:1/-1">Loading courses…</div>
+  </div>
+
+  <div class="err-msg" id="errMsg"></div>
+
+  <div class="btn-wrap">
+    <button class="btn-start" id="startBtn" onclick="startTest()" disabled>
+      Begin Final Test <span class="arrow">→</span>
+    </button>
+  </div>
+</div>
+
+<script>
+const COURSE_ICONS = {
+  javascript:   { icon: '⚡', rgb: '245,158,11' },
+  python:       { icon: '🐍', rgb: '59,130,246' },
+  webdev:       { icon: '🌐', rgb: '99,102,241' },
+  uiux:         { icon: '🎨', rgb: '139,92,246' },
+  datascience:  { icon: '🤖', rgb: '16,185,129' },
+  cybersecurity:{ icon: '🔐', rgb: '239,68,68'  }
+};
+
+let selectedCourses = new Set();
+let coursesData = [];
+
+// Get logged-in user
+const userId   = localStorage.getItem('userId') || sessionStorage.getItem('userId');
+const userName = localStorage.getItem('studentName') || 'Student';
+
+if (!userId) {
+  showToast('Please log in first.', 'error');
+  setTimeout(() => window.location.href = 'index.html', 2000);
+}
+
+// Fetch courses from backend
+async function loadCourses() {
+  try {
+    const r = await fetch('http://localhost:3000/api/courses');
+    const data = await r.json();
+    if (!data.success) throw new Error(data.message);
+    coursesData = data.courses;
+    renderCourses(coursesData);
+  } catch (e) {
+    document.getElementById('coursesGrid').innerHTML =
+      `<div style="grid-column:1/-1;text-align:center;color:#ef4444;padding:2rem">
+        ❌ Could not load courses. Make sure server.js is running.<br>
+        <small style="color:var(--text-soft);margin-top:4px;display:block">${e.message}</small>
+      </div>`;
+  }
+}
+
+function renderCourses(courses) {
+  const grid = document.getElementById('coursesGrid');
+  grid.innerHTML = courses.map(c => {
+    const meta = COURSE_ICONS[c.key] || { icon: '📚', rgb: '99,102,241' };
+    return `
+    <div class="course-card" id="card-${c.key}" onclick="toggleCourse('${c.key}', '${c.color}', '${meta.rgb}')"
+         style="--course-color:${c.color}; --course-color-rgb:${meta.rgb}">
+      <div class="check-badge">✓</div>
+      <div class="course-icon" style="background:rgba(${meta.rgb},0.12)">
+        <span>${meta.icon}</span>
+      </div>
+      <div class="course-name">${c.label}</div>
+      <div class="course-qs">${c.questionCount} questions available</div>
+    </div>`;
+  }).join('');
+}
+
+function toggleCourse(key, color, rgb) {
+  const card = document.getElementById('card-' + key);
+  if (selectedCourses.has(key)) {
+    selectedCourses.delete(key);
+    card.classList.remove('selected');
+  } else {
+    selectedCourses.add(key);
+    card.classList.add('selected');
+    card.style.setProperty('--course-color', color);
+    card.style.setProperty('--course-color-rgb', rgb);
+  }
+  updateUI();
+}
+
+function updateUI() {
+  const count = selectedCourses.size;
+  const btn = document.getElementById('startBtn');
+  const counter = document.getElementById('selCount');
+  counter.textContent = `${count} course${count !== 1 ? 's' : ''} selected`;
+  btn.disabled = count === 0;
+  document.getElementById('errMsg').textContent = '';
+}
+
+async function startTest() {
+  if (!selectedCourses.size) {
+    document.getElementById('errMsg').textContent = '⚠️ Please select at least one course.';
+    return;
+  }
+
+  const btn = document.getElementById('startBtn');
+  btn.disabled = true;
+  btn.innerHTML = '<span style="display:inline-block;width:16px;height:16px;border:2.5px solid rgba(255,255,255,0.4);border-top-color:#fff;border-radius:50%;animation:spin 0.7s linear infinite"></span> Generating Test…';
+
+  try {
+    const r = await fetch('http://localhost:3000/api/test/generate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ userId, courses: [...selectedCourses] })
+    });
+    const data = await r.json();
+    if (!data.success) throw new Error(data.message);
+
+    // Store test in sessionStorage
+    sessionStorage.setItem('activeTest', JSON.stringify(data.test));
+    window.location.href = 'final_test.html';
+  } catch (e) {
+    btn.disabled = false;
+    btn.innerHTML = 'Begin Final Test <span class="arrow">→</span>';
+    document.getElementById('errMsg').textContent = '❌ ' + e.message;
+    showToast(e.message, 'error');
+  }
+}
+
+function showToast(msg, type = 'info') {
+  const t = document.getElementById('toast');
+  t.className = 'show ' + type;
+  t.innerHTML = `<span>${type === 'error' ? '❌' : 'ℹ️'}</span><span>${msg}</span>`;
+  clearTimeout(t._timer);
+  t._timer = setTimeout(() => { t.className = type; }, 3500);
+}
+
+// Inject spinner keyframe
+const style = document.createElement('style');
+style.textContent = '@keyframes spin{to{transform:rotate(360deg)}}';
+document.head.appendChild(style);
+
+loadCourses();
+</script>
+</body>
+</html>

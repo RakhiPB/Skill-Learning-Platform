@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduFlow – My Notes</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            --indigo: #5b6af0;
+            --indigo-light: #eef0fd;
+            --violet: #8b5cf6;
+            --teal: #14b8a6;
+            --amber: #f59e0b;
+            --rose: #f43f5e;
+            --bg: #f4f5fb;
+            --surface: #ffffff;
+            --text: #1e1f2e;
+            --muted: #7c7f9e;
+            --border: #e8e9f3;
+            --sidebar-w: 250px;
+            --radius: 18px;
+            --shadow: 0 4px 24px rgba(91,106,240,0.08);
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* ── SIDEBAR ── */
+        nav {
+            width: var(--sidebar-w);
+            background: var(--surface);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            padding: 28px 16px;
+            position: fixed;
+            top: 0; left: 0; bottom: 0;
+            z-index: 10;
+        }
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 800;
+            font-size: 1.25rem;
+            color: var(--indigo);
+            padding: 0 8px;
+            margin-bottom: 36px;
+        }
+        .logo .logo-icon {
+            width: 36px; height: 36px;
+            background: var(--indigo);
+            border-radius: 10px;
+            display: flex; align-items: center; justify-content: center;
+            color: white;
+            font-size: 1rem;
+        }
+        .nav-section {
+            font-size: 0.68rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--muted);
+            padding: 0 10px;
+            margin-bottom: 8px;
+        }
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 11px 14px;
+            border-radius: 12px;
+            text-decoration: none;
+            color: var(--muted);
+            font-size: 0.9rem;
+            font-weight: 600;
+            transition: all 0.2s;
+            margin-bottom: 2px;
+            cursor: pointer;
+        }
+        .nav-item i { width: 18px; text-align: center; font-size: 0.95rem; }
+        .nav-item:hover { background: var(--indigo-light); color: var(--indigo); }
+        .nav-item.active {
+            background: var(--indigo);
+            color: white;
+            box-shadow: 0 4px 14px rgba(91,106,240,0.35);
+        }
+        .nav-item.active i { color: white; }
+        .nav-logout { margin-top: auto; color: var(--rose); font-size: 0.9rem; font-weight: 600; }
+        .nav-logout:hover { background: #fff1f3; color: var(--rose); }
+
+        /* ── MAIN ── */
+        main {
+            margin-left: var(--sidebar-w);
+            flex: 1;
+            padding: 36px 40px;
+        }
+
+        /* Hero banner */
+        .notes-hero {
+            background: linear-gradient(135deg, #7c3aed 0%, #5b6af0 60%, #a78bfa 100%);
+            border-radius: 22px;
+            padding: 36px 40px;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 36px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 8px 32px rgba(91,106,240,0.22);
+        }
+        .notes-hero::before {
+            content: '';
+            position: absolute;
+            top: -40px; right: -40px;
+            width: 220px; height: 220px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.08);
+        }
+        .notes-hero::after {
+            content: '';
+            position: absolute;
+            bottom: -60px; right: 80px;
+            width: 160px; height: 160px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.06);
+        }
+        .hero-text h1 {
+            font-size: 1.8rem;
+            font-weight: 800;
+            margin-bottom: 8px;
+        }
+        .hero-text p {
+            font-size: 0.9rem;
+            opacity: 0.85;
+            max-width: 480px;
+            line-height: 1.6;
+        }
+        .hero-icon {
+            font-size: 3.5rem;
+            opacity: 0.35;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Back button */
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 20px;
+            border-radius: 10px;
+            border: none;
+            background: rgba(255,255,255,0.22);
+            color: white;
+            font-family: inherit;
+            font-size: 0.85rem;
+            font-weight: 700;
+            cursor: pointer;
+            text-decoration: none;
+            transition: background 0.2s;
+            margin-top: 18px;
+            backdrop-filter: blur(6px);
+        }
+        .back-btn:hover { background: rgba(255,255,255,0.32); }
+
+        /* Section title */
+        .section-title {
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--text);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .section-title span {
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: #166534;
+            background: #dcfce7;
+            padding: 3px 10px;
+            border-radius: 20px;
+        }
+
+        /* Notes grid */
+        .notes-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        /* Individual note card */
+        .note-card {
+            background: var(--surface);
+            border-radius: var(--radius);
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            transition: transform 0.22s cubic-bezier(.4,0,.2,1), box-shadow 0.22s cubic-bezier(.4,0,.2,1);
+            display: flex;
+            flex-direction: column;
+        }
+        .note-card:hover {
+            transform: translateY(-5px) scale(1.015);
+            box-shadow: 0 16px 40px rgba(91,106,240,0.14);
+        }
+
+        .card-header {
+            padding: 22px 22px 16px;
+            position: relative;
+        }
+        .card-header-icon {
+            width: 50px; height: 50px;
+            border-radius: 14px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.4rem;
+            margin-bottom: 12px;
+            color: white;
+        }
+        .card-subject {
+            font-size: 1.05rem;
+            font-weight: 800;
+            color: var(--text);
+            margin-bottom: 4px;
+        }
+        .card-desc {
+            font-size: 0.8rem;
+            color: var(--muted);
+            line-height: 1.55;
+        }
+
+        .card-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            padding: 3px 10px;
+            border-radius: 20px;
+            margin-bottom: 10px;
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        /* Action area */
+        .card-actions {
+            padding: 0 22px 22px;
+            margin-top: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        /* Action buttons */
+        .btn-action {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            width: 100%;
+            padding: 11px 16px;
+            border-radius: 10px;
+            border: none;
+            font-family: inherit;
+            font-size: 0.85rem;
+            font-weight: 700;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.2s;
+        }
+        .btn-view {
+            background: linear-gradient(135deg, #8b5cf6, #5b6af0);
+            color: white;
+            box-shadow: 0 3px 12px rgba(91,106,240,0.25);
+        }
+        .btn-view:hover {
+            background: linear-gradient(135deg, #7c3aed, #4755e8);
+            box-shadow: 0 5px 18px rgba(91,106,240,0.38);
+        }
+        .btn-download {
+            background: var(--indigo-light);
+            color: var(--indigo);
+            border: 1.5px solid #c7cbf9;
+        }
+        .btn-download:hover {
+            background: #e0e3fc;
+            color: #4755e8;
+        }
+
+        .accent-line {
+            height: 4px;
+            width: 100%;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            nav { display: none; }
+            main { margin-left: 0; padding: 20px 16px; }
+            .notes-hero { flex-direction: column; align-items: flex-start; gap: 12px; padding: 24px 22px; }
+            .hero-icon { display: none; }
+            .notes-hero h1 { font-size: 1.4rem; }
+            .notes-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<nav>
+    <div class="logo">
+        <div class="logo-icon"><i class="fas fa-brain"></i></div>
+        EduFlow
+    </div>
+    <div class="nav-section" style="margin-bottom:10px;">Menu</div>
+    <a href="dashboard.html" class="nav-item"><i class="fas fa-th-large"></i> Dashboard</a>
+    <a href="my-courses.html" class="nav-item"><i class="fas fa-book-open"></i> My Courses</a>
+    <a href="statistics.html" class="nav-item"><i class="fas fa-chart-line"></i> Statistics</a>
+    <a href="notes.html" class="nav-item active"><i class="fas fa-book"></i> Notes</a>
+    <a onclick="logout()" class="nav-item nav-logout"><i class="fas fa-sign-out-alt"></i> Logout</a>
+</nav>
+
+<main>
+    <!-- Hero Banner -->
+    <div class="notes-hero">
+        <div class="hero-text">
+            <h1>📘 My Notes</h1>
+            <p>Access subject-wise PDF notes anytime for quick revision. View or download notes for any subject instantly.</p>
+            <a href="dashboard.html" class="back-btn"><i class="fas fa-arrow-left"></i> Back to Dashboard</a>
+        </div>
+        <div class="hero-icon"><i class="fas fa-book-open"></i></div>
+    </div>
+
+    <!-- Grid -->
+    <div class="section-title">
+        All Subjects
+        <span id="total-count">0 Available</span>
+    </div>
+
+    <div class="notes-grid" id="notes-grid"></div>
+</main>
+
+<script>
+    // ✅ FIX: All file paths now use absolute root-relative URLs starting with /notes/
+    //         Express serves GET /notes/* → project/public/notes/*
+    //         So /notes/python_notes.pdf  →  project/public/notes/python_notes.pdf  ✅
+    const subjects = [
+        {
+            title: 'Python',
+            desc: 'Handwritten notes for quick revision — covers syntax, OOP, data structures & more.',
+            file: '/notes/python_notes.pdf',          // ✅ Fixed path
+            icon: 'fab fa-python',
+            gradient: 'linear-gradient(135deg, #3b82f6, #06b6d4)',
+            accent: 'linear-gradient(90deg, #3b82f6, #06b6d4)'
+        },
+        {
+            title: 'JavaScript',
+            desc: 'Handwritten notes for quick revision — ES6+, DOM, async/await, promises & more.',
+            file: '/notes/javascript_notes.pdf',      // ✅ Fixed path
+            icon: 'fab fa-js-square',
+            gradient: 'linear-gradient(135deg, #f59e0b, #f97316)',
+            accent: 'linear-gradient(90deg, #f59e0b, #f97316)'
+        },
+        {
+            title: 'Java',
+            desc: 'Handwritten notes for quick revision — OOP, collections, multithreading & more.',
+            file: '/notes/java_notes.pdf',            // ✅ Fixed path
+            icon: 'fab fa-java',
+            gradient: 'linear-gradient(135deg, #ef4444, #f97316)',
+            accent: 'linear-gradient(90deg, #ef4444, #f97316)'
+        },
+        {
+            title: 'C++',
+            desc: 'Handwritten notes for quick revision — pointers, STL, templates & more.',
+            file: '/notes/cpp_notes.pdf',             // ✅ Fixed path
+            icon: 'fas fa-code',
+            gradient: 'linear-gradient(135deg, #8b5cf6, #6366f1)',
+            accent: 'linear-gradient(90deg, #8b5cf6, #6366f1)'
+        },
+        {
+            title: 'SQL',
+            desc: 'Handwritten notes for quick revision — queries, joins, indexes, transactions & more.',
+            file: '/notes/sql_notes.pdf',             // ✅ Fixed path
+            icon: 'fas fa-database',
+            gradient: 'linear-gradient(135deg, #14b8a6, #0891b2)',
+            accent: 'linear-gradient(90deg, #14b8a6, #0891b2)'
+        },
+        {
+            title: 'Web Development',
+            desc: 'Handwritten notes for quick revision — HTML, CSS, responsive design & more.',
+            file: '/notes/webdev_notes.pdf',          // ✅ Fixed path
+            icon: 'fas fa-globe',
+            gradient: 'linear-gradient(135deg, #ec4899, #8b5cf6)',
+            accent: 'linear-gradient(90deg, #ec4899, #8b5cf6)'
+        },
+        {
+            title: 'Cyber Security',
+            desc: 'Handwritten notes for quick revision — threats, encryption, ethical hacking & more.',
+            file: '/notes/cybersecurity_notes.pdf',   // ✅ Fixed path
+            icon: 'fas fa-shield-alt',
+            gradient: 'linear-gradient(135deg, #1e3a8a, #3b82f6)',
+            accent: 'linear-gradient(90deg, #1e3a8a, #3b82f6)'
+        }
+    ];
+
+    function renderCards() {
+        const grid = document.getElementById('notes-grid');
+
+        subjects.forEach(sub => {
+            const card = document.createElement('div');
+            card.className = 'note-card';
+
+            card.innerHTML = `
+                <div class="accent-line" style="background:${sub.accent};"></div>
+                <div class="card-header">
+                    <div class="card-tag">
+                        <i class="fas fa-unlock-alt"></i> Available
+                    </div>
+                    <div class="card-header-icon" style="background:${sub.gradient};">
+                        <i class="${sub.icon}"></i>
+                    </div>
+                    <div class="card-subject">${sub.title}</div>
+                    <div class="card-desc">${sub.desc}</div>
+                </div>
+                <div class="card-actions">
+                    <a class="btn-action btn-view" href="${sub.file}" target="_blank" rel="noopener">
+                        <i class="fas fa-eye"></i> View Notes
+                    </a>
+                    <a class="btn-action btn-download" href="${sub.file}" download>
+                        <i class="fas fa-download"></i> Download Notes
+                    </a>
+                </div>
+            `;
+
+            grid.appendChild(card);
+        });
+
+        document.getElementById('total-count').textContent = `${subjects.length} Available`;
+    }
+
+    function logout() {
+        localStorage.removeItem('studentName');
+        window.location.href = 'index.html';
+    }
+
+    renderCards();
+</script>
+</body>
+</html>

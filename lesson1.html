@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Learning Dashboard | SkillUp</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #6366f1;
+            --bg: #f8fafc;
+            --text: #1e293b;
+        }
+
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            margin: 0;
+            display: flex;
+            height: 100vh;
+            background: var(--bg);
+        }
+
+        /* Sidebar Playlist */
+        .playlist-sidebar {
+            width: 350px;
+            background: white;
+            border-right: 1px solid #e2e8f0;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 2px 0 10px rgba(0,0,0,0.02);
+        }
+
+        .playlist-header {
+            padding: 25px;
+            background: var(--primary);
+            color: white;
+        }
+
+        .playlist-header h2 { margin: 0; font-size: 1.2rem; }
+
+        .video-list {
+            flex-grow: 1;
+            overflow-y: auto;
+            padding: 15px;
+        }
+
+        .video-item {
+            padding: 15px;
+            margin-bottom: 10px;
+            background: #f1f5f9;
+            border-radius: 12px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: 0.2s;
+            border: 1px solid transparent;
+        }
+
+        .video-item:hover { background: #e2e8f0; }
+        .video-item.active {
+            background: #eff6ff;
+            color: var(--primary);
+            border-color: var(--primary);
+        }
+
+        .video-item i { font-size: 0.8rem; color: #94a3b8; }
+        .video-item.active i { color: var(--primary); }
+
+        /* Main Player Area */
+        .main-content {
+            flex-grow: 1;
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            overflow-y: auto;
+        }
+
+        .player-wrapper {
+            width: 100%;
+            max-width: 900px;
+            background: black;
+            border-radius: 20px;
+            overflow: hidden;
+            aspect-ratio: 16 / 9;
+            box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1);
+        }
+
+        iframe { width: 100%; height: 100%; border: none; }
+
+        .video-info {
+            width: 100%;
+            max-width: 900px;
+            margin-top: 25px;
+            text-align: left;
+        }
+
+        .video-info h1 { margin: 0; color: var(--text); font-size: 1.5rem; }
+        .video-info p { color: #64748b; margin-top: 8px; }
+
+        .back-link {
+            text-decoration: none;
+            color: rgba(255,255,255,0.8);
+            font-size: 0.8rem;
+            display: block;
+            margin-top: 10px;
+        }
+        .back-link:hover { color: white; }
+    </style>
+</head>
+<body>
+
+    <div class="playlist-sidebar">
+        <div class="playlist-header">
+            <h2 id="courseHeading">Course Content</h2>
+            <a href="courses.html" class="back-link"><i class="fas fa-arrow-left"></i> Back to Courses</a>
+        </div>
+        <div class="video-list" id="playlistContainer"></div>
+    </div>
+
+    <div class="main-content">
+        <div class="player-wrapper" id="videoDisplayContainer">
+            <!-- JavaScript injects either <iframe> or <video> here -->
+            <iframe id="mainVideo" src="" allowfullscreen></iframe>
+        </div>
+        <div class="video-info">
+            <h1 id="videoTitle">Loading Lesson...</h1>
+            <p>Module 1: Professional Skill Certification</p>
+        </div>
+    </div>
+
+    <script>
+        // ✅ FIX: All local video src values now use absolute root-relative paths: /videos/filename.mp4
+        //         Express serves GET /videos/* → project/public/videos/*
+        //         Old broken value:  "videos/python1.mp4"   (relative — breaks when page is in subfolders)
+        //         New correct value: "/videos/python1.mp4"  (absolute — always resolves correctly) ✅
+        const allCourses = {
+            "JavaScript": [
+                { name: "Introduction",                              type: "local", src: "/videos/javascript1.mp4" }, // ✅ Fixed
+                { name: "Operator and Conditional Statements",       id: "Zg4-uSjxosE?si" },
+                { name: "Loops and Strings",                         id: "UmRtFFSDSFo?si" },
+                { name: "Arrays",                                    id: "gFWhbjzowrM?si" },
+                { name: "Functions and Methods",                     id: "P0XMXqDGttU?si" },
+                { name: "DOM(Part-1)",                               id: "7zcXPCt8Ck0?s" },
+                { name: "DOM(Part-2)",                               id: "fXAGTOZ25H8?s" },
+                { name: "Events In Javascript",                      id: "_i-uLJAh79U" },
+                { name: "Tic-Toe Game",                              id: "SqrppLEljkY?s" },
+                { name: "Classes And Objects",                       id: "N-O4w6PynGY?s" },
+                { name: "Callbacks, Promises & Async Await",         id: "d3jXofmQm44?si" },
+            ],
+            "Python": [
+                { name: "Day 1: Intro to Python",                            type: "local", src: "/videos/python1.mp4" }, // ✅ Fixed
+                { name: "Day 2: Python Variables",                           type: "local", src: "/videos/python2.mp4" }, // ✅ Fixed
+                { name: "Day 3: Data types",                                 type: "local", src: "/videos/python3.mp4" }, // ✅ Fixed
+                { name: "Day 4: Our First Program",                          id: "7IWOYhfAcVg" },
+                { name: "Day 5: Comments,Escape sequences & Print Statement",id: "qxPMmW93eD" },
+                { name: "Day 6: Typecasting in Python",                      id: "Pu5bqySSSS0" },
+                { name: "Day 7: Taking User Input",                          id: "WvG-R-xXouA" },
+                { name: "Day 8: Strings in Python",                          id: "kMNFQYArrLg" },
+                { name: "Day 9: String Slicing & Operations",                id: "8jW7lpT8HW8" },
+                { name: "Day 10: String Methods",                            id: "0INvoK_T0cE" },
+                { name: "Day 11: If-Else Conditionals",                      id: "ceiuLR2ysas" },
+                { name: "Day 12: Exercise 2 - Greeting App",                 id: "ceiuLR2ysas" },
+                { name: "Day 13: Match Case Statements",                     id: "bthQCK1QAmQ" },
+                { name: "Day 14: For Loops in Python",                       id: "fIYVzKp0q5w" },
+                { name: "Day 15: While Loops",                               id: "-tCFyIyKVx0?si" },
+                { name: "Day 16: Break and Continue",                        id: "-tCFyIyKVx0?s" },
+                { name: "Day 17: Functions in Python",                       id: "RkwJnjdrm70?si" },
+                { name: "Day 18: Function Arguments",                        id: "dyvxxJSGUsE?s" },
+                { name: "Day 19: Introduction to Lists",                     id: "eF6nK5bSlmg?si" },
+                { name: "Day 20: List Methods",                              id: "eF6nK5bSlmg" },
+                { name: "Day 21: Tuples in Python",                          id: "PipsOUDKrVk?si" },
+                { name: "Day 22: Tuple Operations",                          id: "Y_8O_V6k_oU" },
+                { name: "Day 23: f-strings in Python",                       id: "ixmxgUf8yIg?si" },
+                { name: "Day 24: Docstrings in Python",                      id: "SJzsNd7SM0g?s" },
+                { name: "Day 25: Recursion in Python",                       id: "/XYwJKFB8DUk?s" },
+                { name: "Day 26: Sets in Python",                            id: "l3kCO8cVA6o?si" },
+                { name: "Day 27: Set Methods",                               id: "HOrutCnp2zo?si" },
+                { name: "Day 28: Dictionaries in Python",                    id: "j2G68uQtOwM?s" },
+                { name: "Day 29: Dictionary Method",                         id: "LmbFwaLjT9k?si" },
+                { name: "Day 30: For loop with an else",                     id: "qUkcIgErZzc?s" },
+                { name: "Day 31: Exception Handling",                        id: "4LKo6dlku7M?si" },
+                { name: "Day 32: Finally Keyword",                           id: "r_iuC-IDpPM?si" },
+                { name: "Day 33: Enumerate Function in Python",              id: "kGnYc_h1geM?si" },
+                { name: "Day 34: How Imports Works",                         id: "Pr7UOr35NcI?si" },
+                { name: "Day 35: Local V/S Global Variables",                id: "RaG6GgcDt54?si" },
+                { name: "Day 36: File IO",                                   id: "eDBPlcWYses?s" },
+                { name: "Day 37: Lambda Function",                           id: "UfFWf-PXUqE?si" },
+                { name: "Day 38: Map,Filter,Reduce",                         id: "UfFWf-PXUqE?si" },
+                { name: "Day 39: Classes and Objects",                       id: "a7baAGCBA9U?s" },
+                { name: "Day 40: Constructor",                               id: "12HRkYld22c?s" },
+                { name: "Day 41: Getter and Setters",                        id: "2gbCT8h9uyk?si" },
+                { name: "Day 42: Inheritance",                               id: "-KsfUaQEY9Y?s" },
+                { name: "Day 43: Access Modifiers",                          id: "43FK20rWvKQ?sis" },
+                { name: "Day 44: Static Methods",                            id: "GcSVYNSsJxo?s" },
+                { name: "Day 45: Instance Variables V/S Class variables",    id: "GcSVYNSsJxo?s" },
+                { name: "Day 46: Class Methods",                             id: "9ynmDLc5FYo?s" },
+                { name: "Day 47: Method Overriding",                         id: "46_yfYC36JY?si" },
+                { name: "Day 48: Super Keyword",                             id: "P648reefNh0?s" },
+                { name: "Day 49: Operator Overloading",                      id: "D67-b2t-y4k?si" },
+                { name: "Day 50: Single Inheritance",                        id: "U53_Gw55NI8?si" },
+                { name: "Day 51: Multiple Inheritance",                      id: "4o7xSHgKlvI?si" },
+                { name: "Day 52: Multilevel Inheritance",                    id: "Il7XMJJeXiA?si" },
+                { name: "Day 53: Hybrid And Hierarchical Inheritance",       id: "B4Q8zxRkm_I?si" },
+                { name: "Day 54: Time Module",                               id: "oTtIvV-Q1FY?si" },
+                { name: "Day 55: Command Line",                              id: "3IAu6-pgw7I?s" },
+                { name: "Day 56: Walrus Operator",                           id: "NCmMEEyzLT8?si" },
+                { name: "Day 57: Generators",                                id: "ixd-u3pmsUc?si" },
+                { name: "Day 55: Multithreading",                            id: "3IAu6-pgw7I?s" },
+                { name: "Day 56: MultiProcessing",                           id: "zGe-9LfnAaA?si" },
+                { name: "Day 57: Conclusion",                                id: "5Pz8WGiMJ_c?s" }
+            ],
+            "Java Development": [
+                { name: "Introduction to Java Language",                     type: "local", src: "/videos/java1.mp4" },
+                { name: "Variables",                                         id: "LusTv0RlnSU?si" },
+                { name: "Conditional Statements",                            id: "I5srDu75h_M" },
+                { name: "Loops",                                             id: "0r1SfRoLuzU?si" },
+                { name: "Loops and Methods",                                 id: "qcSz4ef9UHA?si" },
+                { name: "Arrays",                                            id: "NTHVTY6w2Co?si" },
+                { name: "2D Arrays",                                         id: "18Zt5I4S45o?s" },
+                { name: "Strings",                                           id: "vCRD36bG8xQ?si" },
+                { name: "Operators and Binary System",                       id: "Oud4alVQU4s?si" },
+                { name: "Sorting",                                           id: "PkJIc5tBRUE?si" },
+                { name: "Java Sudoku Solver",                                id: "tRj4VlVTat8?si" },
+                { name: "Merge Sort",                                        id: "unxAnJBy12Q?si" },
+                { name: "Quick Sort",                                        id: "QXum8HQd_l4?si" },
+                { name: "Java OOPs",                                         id: "bSrm9RXwBaI?si" }
+            ],
+            "WebDev": [
+                { name: "Introduction to Web Development",                   type: "local", src: "/videos/webdeve1.mp4" },
+                { name: "HTML Course",                                       id: "Rek0NWPCNOc?si" },
+                { name: "Tags",                                              id: "2QR11oDukn4?si" },
+                { name: "Web Forms",                                         id: "jRAZlTEZi9I?si" },
+                { name: "Structuring of Website",                            id: "61ppyY5rUB0?si" },
+                { name: "CSS-Selectors",                                     id: "sqJ6xZ9mUwE?si" },
+                { name: "Properties in CSS",                                 id: "4nC4VXHlys8?si" },
+                { name: "Box model",                                         id: "C01LeeMhwHc?si" },
+                { name: "Understanding Cascading , Specificity and Inheritance", id: "wKPlQkOdpFQ?si" },
+                { name: "Styling In Forms",                                  id: "6Cpd63_WXdI?si" },
+                { name: "CSS Grid",                                          id: "xBSlwwitD5U?s" },
+                { name: "Animations In CSS",                                 id: "Xdhdgl0Ju4k?s" },
+                { name: "Javascript Introduction",                           id: "wHpNUUT4Y?si" },
+                { name: "DOM",                                               id: "hRaDYCHqFQQ?si" },
+                { name: "Loops in Javascript",                               id: "7xgJmIOG8GE?si" },
+                { name: "Function in javascript",                            id: "5kY4Th53w70?si" },
+                { name: "Strings In Javascript",                             id: "0hQPN4OQgU4?si" },
+                { name: "Data types",                                        id: "vCZqAriaPZw?si" },
+                { name: "Objects in Javascript",                             id: "LgZZLeWKGsI?si" },
+                { name: "Class in Javascript",                               id: "0QSSUHTJ-sU?si" },
+                { name: "This Keyword",                                      id: "aHPK2rsonZA?si" }
+            ],
+            "SQL": [
+                { name: "Introduction To SQL",                               type: "local", src: "/videos/sql1.mp4" },
+                { name: "SQL Commands",                                      id: "vUj-kUEC_oA?si" },
+                { name: "Table Creation",                                    id: "R6Ps7aUNPE4?si" },
+                { name: "Alter and Update Command",                          id: "x56CHpL4GBE?si" },
+                { name: "Difference between Delete, Drop & Truncate in SQL", id: "_m1aJdD-oD8?si" },
+                { name: "Constraints in SQL",                                id: "PcMr6xoundk?si" },
+                { name: "Aggregate Functions",                               id: "Yr4pHPZCshA?si" },
+                { name: "SQL Query",                                         id: "wP2giPPgwqI?si" },
+                { name: "Queries And Subqueries",                            id: "apNmMWgFFRg?si" },
+                { name: "Difference between Joins, Nested Subquery and Correlated Subquery", id: "bonJEipf3VU?si" },
+                { name: "Procedures",                                        id: "v-XBdh7Xupc?si" },
+                { name: "Fetch Database",                                    id: "ba0gZ2RYLfs?si" },
+                { name: "Cursors",                                           id: "2ege5FiH6Go?si" },
+                { name: "Data Cleaning Using SQL Functions",                 id: "JAkLCSGMRgE?si" }
+            ],
+            "Cpp": [
+                { name: "Introduction To C++",                              type: "local", src: "/videos/c++1.mp4" },
+                { name: "Input and Output",                                  id: "1Wrc91mp980?si" },
+                { name: "Comments",                                          id: "1-OKPH1y4EA?si" },
+                { name: "While Statement",                                   id: "iF4i423144E?si" },
+                { name: "For Statement",                                     id: "yS8DUrQy_ow?si" },
+                { name: "if-else Statement",                                 id: "9-BjXs1vMSc?si" },
+                { name: "else-if",                                           id: "cec5DV42wjI?si" },
+                { name: "C++ Program to Count Number of Consecutive Inputs", id: "a5TPJXyFu4c?si" },
+                { name: "Primitive Built in Types In C++",                   id: "fXakvKtBd-M?si" },
+                { name: "Type Conversions",                                  id: "uI10H1jzw00?si" },
+                { name: "Literals in c++",                                   id: "g1ntDgsLFAY?si" },
+                { name: "Escape Sequences",                                  id: "/zpQ3PPM2SdI?si" },
+                { name: "Variables",                                         id: "fZbSl58orNs?si" },
+                { name: "Identifiers",                                       id: "_80lLRCKgGo?si" },
+                { name: "Scope Of A Name",                                   id: "H5nsqGPRkmU?si" },
+                { name: "Nested Scope",                                      id: "kecbsrH3m2s?si" },
+                { name: "Pointers And Const",                                id: "Xtq6JXfFwgc?si" },
+                { name: "String Datatype",                                   id: "04-dOWYTi-0?si" },
+                { name: "Operations on strings(Part-1)",                     id: "JkbbzIZpBD4?si" },
+                { name: "Operations on string(Part-2)",                      id: "gB6w_iu8Quk?si" },
+                { name: "Operations on String(Part-3)",                      id: "yS8DUrQy_ow?si" },
+                { name: "Vector Type",                                       id: "H1cK1QXw6Zs?si" },
+                { name: "Defining And Initailizing Vectors",                 id: "CoETsc36Q5U?si" },
+                { name: "Adding Elements To A Vector",                       id: "8MWMDFA2QQc?si" },
+                { name: "Vector Operations",                                 id: "Mhj-JkEHQ4E?si" }
+            ],
+            "CyberSecurity": [
+                {name:"Introduction to Cyber security",type: "local", src: "/videos/cyber1.mp4"},
+                { name: "Ethical Hacking Full Course",                       id: "2eLJNBroFrg?si" }
+            ]
+        };
+
+        const urlParams = new URLSearchParams(window.location.search);
+        const selectedCourse = urlParams.get('course') || "JavaScript";
+
+        function markVideoAsWatched() {
+            let stats = JSON.parse(localStorage.getItem('videoCompletionStats')) || [0, 0, 0, 0, 0, 0, 0];
+            const today = new Date().getDay();
+            const dayIndex = (today === 0) ? 6 : today - 1;
+            stats[dayIndex] += 1;
+            localStorage.setItem('videoCompletionStats', JSON.stringify(stats));
+        }
+
+        function loadPlaylist() {
+            const container = document.getElementById('playlistContainer');
+            const lessons = allCourses[selectedCourse] || [];
+
+            document.getElementById('courseHeading').innerText = selectedCourse;
+
+            lessons.forEach((lesson, index) => {
+                const item = document.createElement('div');
+                item.className = 'video-item';
+                item.innerHTML = `<i class="fas fa-play-circle"></i> <span>${index + 1}. ${lesson.name}</span>`;
+                item.onclick = () => { playVideo(lesson, item); };
+                container.appendChild(item);
+                if (index === 0) playVideo(lesson, item);
+            });
+        }
+
+        function playVideo(lesson, element) {
+            const displayContainer = document.getElementById('videoDisplayContainer');
+
+            markVideoAsWatched();
+
+            if (lesson.type === "local") {
+                // ✅ src is now an absolute path like /videos/python1.mp4
+                //    Express handles: GET /videos/python1.mp4 → public/videos/python1.mp4
+                displayContainer.innerHTML = `
+                    <video id="mainVideo" controls autoplay style="width:100%; height:100%;">
+                        <source src="${lesson.src}" type="video/mp4">
+                        Your browser does not support the video tag.
+                    </video>`;
+                document.getElementById('mainVideo').load();
+            } else {
+                displayContainer.innerHTML = `
+                    <iframe id="mainVideo"
+                        src="https://www.youtube.com/embed/${lesson.id}?autoplay=1"
+                        allow="autoplay; encrypted-media"
+                        allowfullscreen>
+                    </iframe>`;
+            }
+
+            document.getElementById('videoTitle').innerText = lesson.name;
+            document.querySelectorAll('.video-item').forEach(v => v.classList.remove('active'));
+            element.classList.add('active');
+        }
+
+        loadPlaylist();
+    </script>
+
+</body>
+</html>

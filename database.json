@@ -1,0 +1,34 @@
+[
+  {
+    "name": "Jisoo",
+    "email": "jisoo@gmail.com",
+    "phone": "7418532106",
+    "pass": "Jisoo@12",
+    "role": "student",
+    "postTestScore": 10,
+    "finalTestId": "test_Jisoo_1778553031017",
+    "finalTestDate": "2026-05-12T02:31:23.186Z",
+    "progress": 100
+  },
+  {
+    "name": "Jennie",
+    "email": "jennie@gmail.com",
+    "phone": "9235684751",
+    "pass": "Jennie$03",
+    "role": "student"
+  },
+  {
+    "name": "John",
+    "email": "john@gmail.com",
+    "phone": "9874561230",
+    "pass": "John@1234",
+    "role": "admin"
+  },
+  {
+    "name": "John D",
+    "email": "johnd@gmail.com",
+    "phone": "9874561200",
+    "pass": "John@1234",
+    "role": "admin"
+  }
+]

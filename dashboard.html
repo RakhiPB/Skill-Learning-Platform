@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduFlow – Dashboard</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            --indigo: #5b6af0;
+            --indigo-light: #eef0fd;
+            --indigo-mid: #c7cbf9;
+            --violet: #8b5cf6;
+            --teal: #14b8a6;
+            --amber: #f59e0b;
+            --rose: #f43f5e;
+            --emerald: #10b981;
+            --bg: #f4f5fb;
+            --surface: #ffffff;
+            --surface2: #f9fafb;
+            --text: #1e1f2e;
+            --muted: #7c7f9e;
+            --border: #e8e9f3;
+            --sidebar-w: 250px;
+            --radius: 18px;
+            --shadow: 0 4px 24px rgba(91,106,240,0.08);
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* ── SIDEBAR ── */
+        nav {
+            width: var(--sidebar-w);
+            background: var(--surface);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            padding: 28px 16px;
+            position: fixed;
+            top: 0; left: 0; bottom: 0;
+            z-index: 10;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 800;
+            font-size: 1.25rem;
+            color: var(--indigo);
+            padding: 0 8px;
+            margin-bottom: 36px;
+        }
+        .logo .logo-icon {
+            width: 36px; height: 36px;
+            background: var(--indigo);
+            border-radius: 10px;
+            display: flex; align-items: center; justify-content: center;
+            color: white;
+            font-size: 1rem;
+        }
+
+        .nav-section {
+            font-size: 0.68rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--muted);
+            padding: 0 10px;
+            margin-bottom: 8px;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 11px 14px;
+            border-radius: 12px;
+            text-decoration: none;
+            color: var(--muted);
+            font-size: 0.9rem;
+            font-weight: 600;
+            transition: all 0.2s;
+            margin-bottom: 2px;
+            cursor: pointer;
+        }
+        .nav-item i { width: 18px; text-align: center; font-size: 0.95rem; }
+        .nav-item:hover { background: var(--indigo-light); color: var(--indigo); }
+        .nav-item.active {
+            background: var(--indigo);
+            color: white;
+            box-shadow: 0 4px 14px rgba(91,106,240,0.35);
+        }
+        .nav-item.active i { color: white; }
+
+        .nav-logout {
+            margin-top: auto;
+            color: var(--rose);
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+        .nav-logout:hover { background: #fff1f3; color: var(--rose); }
+
+        /* ── MAIN ── */
+        main {
+            margin-left: var(--sidebar-w);
+            flex: 1;
+            padding: 36px 40px;
+            max-width: calc(1200px + var(--sidebar-w));
+        }
+
+        /* Top bar */
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 32px;
+        }
+        .topbar-greeting h1 {
+            font-size: 1.6rem;
+            font-weight: 800;
+            color: var(--text);
+        }
+        .topbar-greeting p {
+            color: var(--muted);
+            font-size: 0.88rem;
+            margin-top: 4px;
+        }
+        .avatar {
+            width: 44px; height: 44px;
+            border-radius: 50%;
+            background: var(--indigo);
+            display: flex; align-items: center; justify-content: center;
+            color: white;
+            font-weight: 700;
+            font-size: 1rem;
+        }
+
+        /* Stat strip */
+        .stat-strip {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin-bottom: 28px;
+        }
+        .stat-card {
+            background: var(--surface);
+            border-radius: var(--radius);
+            padding: 20px 22px;
+            border: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+        .stat-icon {
+            width: 46px; height: 46px;
+            border-radius: 12px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.2rem;
+            flex-shrink: 0;
+        }
+        .stat-icon.indigo  { background: var(--indigo-light); color: var(--indigo); }
+        .stat-icon.teal    { background: #ccfbf1; color: var(--teal); }
+        .stat-icon.amber   { background: #fef3c7; color: var(--amber); }
+        .stat-icon.emerald { background: #d1fae5; color: var(--emerald); }
+
+        .stat-val { font-size: 1.5rem; font-weight: 800; color: var(--text); }
+        .stat-lbl { font-size: 0.78rem; color: var(--muted); font-weight: 500; margin-top: 2px; }
+
+        /* Steps grid */
+        .section-title {
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--text);
+            margin-bottom: 16px;
+        }
+
+        .steps-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 18px;
+        }
+
+        .card {
+            background: var(--surface);
+            border-radius: var(--radius);
+            padding: 24px;
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow);
+            transition: transform 0.2s, box-shadow 0.2s;
+            position: relative;
+            overflow: hidden;
+        }
+        .card:hover { transform: translateY(-3px); box-shadow: 0 10px 30px rgba(91,106,240,0.12); }
+
+        .card-num {
+            position: absolute;
+            top: 18px; right: 20px;
+            font-size: 3rem;
+            font-weight: 900;
+            color: var(--border);
+            line-height: 1;
+            user-select: none;
+        }
+
+        .card-icon-wrap {
+            width: 48px; height: 48px;
+            border-radius: 14px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.3rem;
+            margin-bottom: 14px;
+        }
+        .wrap-indigo  { background: var(--indigo-light); color: var(--indigo); }
+        .wrap-violet  { background: #ede9fe; color: var(--violet); }
+        .wrap-teal    { background: #ccfbf1; color: var(--teal); }
+        .wrap-notes   { background: linear-gradient(135deg, #ede9fe, #eef0fd); color: var(--violet); }
+        .wrap-emerald { background: #d1fae5; color: var(--emerald); }
+
+        .card h3 { font-size: 1rem; font-weight: 700; margin-bottom: 6px; }
+        .card p { font-size: 0.83rem; color: var(--muted); line-height: 1.55; }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            width: 100%;
+            padding: 11px 18px;
+            border-radius: 10px;
+            border: none;
+            font-family: inherit;
+            font-size: 0.87rem;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 18px;
+            transition: all 0.2s;
+        }
+        .btn-indigo  { background: var(--indigo); color: white; }
+        .btn-indigo:hover  { background: #4755e8; box-shadow: 0 4px 14px rgba(91,106,240,0.4); }
+        .btn-violet  { background: var(--violet); color: white; }
+        .btn-violet:hover  { background: #7c3aed; box-shadow: 0 4px 14px rgba(139,92,246,0.4); }
+        .btn-teal    { background: var(--teal); color: white; }
+        .btn-teal:hover    { background: #0d9488; }
+        .btn-success { background: #10b981; color: white; }
+        .btn-emerald { background: linear-gradient(135deg, #10b981, #059669); color: white; box-shadow: 0 4px 16px rgba(16,185,129,0.25); }
+        .btn-emerald:hover { background: linear-gradient(135deg, #059669, #047857); box-shadow: 0 6px 20px rgba(16,185,129,0.4); transform: translateY(-1px); }
+        .btn:disabled {
+            background: #e2e5f0;
+            color: #a0a4be;
+            cursor: not-allowed;
+            box-shadow: none;
+            transform: none !important;
+        }
+
+        /* Notes card */
+        .btn-notes {
+            background: linear-gradient(135deg, #8b5cf6, #5b6af0);
+            color: white;
+            box-shadow: 0 4px 16px rgba(139,92,246,0.25);
+        }
+        .btn-notes:hover {
+            background: linear-gradient(135deg, #7c3aed, #4755e8);
+            box-shadow: 0 6px 20px rgba(139,92,246,0.4);
+            transform: translateY(-1px);
+        }
+
+        .card-notes {
+            background: var(--surface);
+            border-radius: var(--radius);
+            padding: 24px;
+            border: 1.5px solid transparent;
+            background-clip: padding-box;
+            box-shadow: var(--shadow), 0 0 0 1.5px rgba(139,92,246,0.18);
+            transition: transform 0.22s cubic-bezier(.4,0,.2,1), box-shadow 0.22s cubic-bezier(.4,0,.2,1);
+            position: relative;
+            overflow: hidden;
+        }
+        .card-notes::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(139,92,246,0.06) 0%, rgba(91,106,240,0.04) 100%);
+            pointer-events: none;
+            border-radius: var(--radius);
+        }
+        .card-notes:hover {
+            transform: translateY(-4px) scale(1.018);
+            box-shadow: 0 14px 36px rgba(139,92,246,0.18), 0 0 0 1.5px rgba(139,92,246,0.3);
+        }
+
+        /* Final Test card — special emerald shimmer */
+        .card-final {
+            background: var(--surface);
+            border-radius: var(--radius);
+            padding: 24px;
+            background-clip: padding-box;
+            box-shadow: var(--shadow), 0 0 0 1.5px rgba(16,185,129,0.20);
+            transition: transform 0.22s cubic-bezier(.4,0,.2,1), box-shadow 0.22s cubic-bezier(.4,0,.2,1);
+            position: relative;
+            overflow: hidden;
+        }
+        .card-final::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(16,185,129,0.06) 0%, rgba(5,150,105,0.03) 100%);
+            pointer-events: none;
+            border-radius: var(--radius);
+        }
+        .card-final:hover {
+            transform: translateY(-4px) scale(1.018);
+            box-shadow: 0 14px 36px rgba(16,185,129,0.18), 0 0 0 1.5px rgba(16,185,129,0.35);
+        }
+        /* Locked state dims the card */
+        .card-final.locked { opacity: 0.72; }
+        .card-final.locked:hover { transform: none; box-shadow: var(--shadow), 0 0 0 1.5px rgba(16,185,129,0.20); }
+
+        /* Score pill shown after test done */
+        .score-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 14px;
+            border-radius: 20px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            background: #d1fae5;
+            color: #065f46;
+            margin-bottom: 10px;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.73rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+        .badge-pending  { background: #fff1f3; color: var(--rose); }
+        .badge-done     { background: #dcfce7; color: #166534; }
+        .badge-locked   { background: #f1f5f9; color: var(--muted); }
+        .badge-unlocked { background: #d1fae5; color: #065f46; }
+
+        /* Progress */
+        .prog-wrap { margin-top: 14px; }
+        .prog-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: var(--muted);
+            margin-bottom: 8px;
+        }
+        .prog-track {
+            height: 8px;
+            background: var(--border);
+            border-radius: 20px;
+            overflow: hidden;
+        }
+        .prog-fill {
+            height: 100%;
+            border-radius: 20px;
+            background: linear-gradient(90deg, var(--indigo), var(--violet));
+            width: 5%;
+            transition: width 1s cubic-bezier(.4,0,.2,1);
+        }
+        .prog-status {
+            font-size: 0.8rem;
+            color: var(--muted);
+            margin-top: 12px;
+            line-height: 1.5;
+        }
+    </style>
+</head>
+<body>
+
+<nav>
+    <div class="logo">
+        <div class="logo-icon"><i class="fas fa-brain"></i></div>
+        EduFlow
+    </div>
+
+    <div class="nav-section" style="margin-bottom:10px;">Menu</div>
+    <a href="dashboard.html" class="nav-item active"><i class="fas fa-th-large"></i> Dashboard</a>
+    <a href="my-courses.html" class="nav-item"><i class="fas fa-book-open"></i> My Courses</a>
+    <a href="statistics.html" class="nav-item"><i class="fas fa-chart-line"></i> Statistics</a>
+    <a href="notes.html" class="nav-item"><i class="fas fa-book"></i> Notes</a>
+    <a onclick="logout()" class="nav-item nav-logout"><i class="fas fa-sign-out-alt"></i> Logout</a>
+</nav>
+
+<main>
+    <div class="topbar">
+        <div class="topbar-greeting">
+            <h1>Welcome back, <span id="user-name-display">Student</span> 👋</h1>
+            <p id="welcome-msg">Your learning journey is ready. Start your skill assessment!</p>
+        </div>
+        <div class="avatar" id="avatar-initials">S</div>
+    </div>
+
+    <!-- Stat Strip -->
+    <div class="stat-strip">
+        <div class="stat-card">
+            <div class="stat-icon indigo"><i class="fas fa-book-open"></i></div>
+            <div>
+                <div class="stat-val" id="stat-enrolled">0</div>
+                <div class="stat-lbl">Enrolled Courses</div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon teal"><i class="fas fa-check-circle"></i></div>
+            <div>
+                <div class="stat-val">0</div>
+                <div class="stat-lbl">Completed</div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon amber"><i class="fas fa-fire-alt"></i></div>
+            <div>
+                <div class="stat-val">1</div>
+                <div class="stat-lbl">Day Streak</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Steps -->
+    <div class="section-title">Your Learning Path</div>
+    <div class="steps-grid">
+
+        <!-- Step 1: Skill Assessment -->
+        <div class="card">
+            <span class="card-num">1</span>
+            <div class="card-icon-wrap wrap-indigo"><i class="fas fa-vial"></i></div>
+            <h3>Skill Assessment</h3>
+            <p>Take a 20-question quiz to discover your current knowledge level and unlock personalised courses.</p>
+            <button class="btn btn-indigo" id="quiz-btn" onclick="startQuiz()">
+                <i class="fas fa-play"></i> Take Skill Quiz
+            </button>
+        </div>
+
+        <!-- Step 2: View Courses -->
+        <div class="card">
+            <span class="card-num">2</span>
+            <div class="card-icon-wrap wrap-violet"><i class="fas fa-graduation-cap"></i></div>
+            <div id="course-badge" class="badge badge-pending"><i class="fas fa-lock"></i> Pending Quiz</div>
+            <h3>View Courses</h3>
+            <p>Curated learning paths are unlocked after your assessment. Start learning at your exact level.</p>
+            <button id="course-btn" class="btn btn-violet" disabled>
+                <i class="fas fa-lock"></i> Locked
+            </button>
+        </div>
+
+        <!-- Step 3: Progress Tracker -->
+        <div class="card">
+            <span class="card-num">3</span>
+            <div class="card-icon-wrap wrap-teal"><i class="fas fa-chart-bar"></i></div>
+            <h3>Progress Tracker</h3>
+            <div class="prog-wrap">
+                <div class="prog-row">
+                    <span>Overall Progress</span>
+                    <span id="prog-pct">5%</span>
+                </div>
+                <div class="prog-track"><div id="main-progress" class="prog-fill"></div></div>
+            </div>
+            <p class="prog-status" id="progress-text">Setup complete! Waiting for first quiz results.</p>
+        </div>
+
+        <!-- Notes Card -->
+        <div class="card card-notes">
+            <span class="card-num" style="color:#ede9fe;">📘</span>
+            <div class="card-icon-wrap wrap-notes"><i class="fas fa-book"></i></div>
+            <h3>My Notes</h3>
+            <p>Access handwritten-style revision notes for every subject. View or download PDFs instantly.</p>
+            <button class="btn btn-notes" onclick="window.location.href='notes.html'">
+                <i class="fas fa-book-open"></i> Open Notes
+            </button>
+        </div>
+
+        <!-- Step 4: Final Test — NEW -->
+        <div class="card card-final" id="final-test-card">
+            <span class="card-num" style="color:#d1fae5;">4</span>
+            <div class="card-icon-wrap wrap-emerald"><i class="fas fa-trophy"></i></div>
+            <div id="final-badge" class="badge badge-locked"><i class="fas fa-lock"></i> Complete Courses First</div>
+            <h3>Final Assessment</h3>
+            <p id="final-desc">Complete your enrolled courses to unlock the 50-question final test. Your score will appear on your profile.</p>
+            <button class="btn btn-emerald" id="final-btn" onclick="goToFinalTest()" disabled>
+                <i class="fas fa-lock"></i> Locked
+            </button>
+        </div>
+
+    </div>
+</main>
+
+<script>
+window.onload = function () {
+    const name = localStorage.getItem('studentName') || 'Guest';
+    document.getElementById('user-name-display').innerText = name;
+    document.getElementById('avatar-initials').innerText = name.charAt(0).toUpperCase();
+
+    const enrolled = JSON.parse(localStorage.getItem('myCourses')) || [];
+    document.getElementById('stat-enrolled').innerText = enrolled.length;
+
+    checkQuizStatus(name);
+    checkFinalTestStatus(name, enrolled);
+};
+
+function checkQuizStatus(name) {
+    const done = localStorage.getItem(`quizCompleted_${name}`) === 'true';
+    const enrolled = JSON.parse(localStorage.getItem('myCourses')) || [];
+
+    const courseBtn    = document.getElementById('course-btn');
+    const quizBtn      = document.getElementById('quiz-btn');
+    const progressBar  = document.getElementById('main-progress');
+    const progressPct  = document.getElementById('prog-pct');
+    const progressText = document.getElementById('progress-text');
+    const courseBadge  = document.getElementById('course-badge');
+    const welcomeMsg   = document.getElementById('welcome-msg');
+
+    let pct = 5;
+
+    if (done) {
+        courseBtn.innerHTML = '<i class="fas fa-arrow-right"></i> View Courses';
+        courseBtn.disabled = false;
+        courseBtn.onclick = () => window.location.href = 'courses.html';
+
+        quizBtn.innerHTML = '<i class="fas fa-check"></i> Quiz Completed';
+        quizBtn.className = 'btn btn-success';
+        quizBtn.disabled = true;
+
+        courseBadge.innerHTML = '<i class="fas fa-star"></i> Level: Intermediate';
+        courseBadge.className = 'badge badge-done';
+
+        pct = 40;
+        welcomeMsg.innerText = 'Assessment complete! Explore your curated courses.';
+        progressText.innerText = 'Assessment done! Check your recommended courses below.';
+
+        if (enrolled.length > 0) {
+            pct = 70;
+            progressText.innerText = "You're enrolled! Head to My Courses to continue learning.";
+        }
+    }
+
+    progressBar.style.width = pct + '%';
+    progressPct.innerText = pct + '%';
+}
+
+function checkFinalTestStatus(name, enrolled) {
+    const card       = document.getElementById('final-test-card');
+    const badge      = document.getElementById('final-badge');
+    const btn        = document.getElementById('final-btn');
+    const desc       = document.getElementById('final-desc');
+    const progressBar = document.getElementById('main-progress');
+    const progressPct = document.getElementById('prog-pct');
+    const progressText= document.getElementById('progress-text');
+
+    // Determine unlock condition:
+    // Courses are "completed" when videosWatched data is stored, OR
+    // you can tie it to localStorage flag set by your course pages.
+    // Here we use two signals: enrolled.length > 0 AND quizCompleted.
+    // Adjust the condition to match YOUR course-completion flag.
+    const quizDone       = localStorage.getItem(`quizCompleted_${name}`) === 'true';
+    const coursesCompleted = localStorage.getItem(`coursesCompleted_${name}`) === 'true'
+                           || (quizDone && enrolled.length > 0); // fallback if no explicit flag
+
+    const finalScore = localStorage.getItem(`finalScore_${name}`);
+    const finalDone  = finalScore !== null;
+
+    if (finalDone) {
+        // Test already taken — show score
+        card.classList.remove('locked');
+        badge.innerHTML = `<i class="fas fa-medal"></i> Score: ${finalScore}/50`;
+        badge.className = 'badge badge-done';
+        desc.innerText  = `You scored ${finalScore} out of 50 on your final assessment. Great work!`;
+        btn.innerHTML   = '<i class="fas fa-redo"></i> Retake Test';
+        btn.disabled    = false;
+        btn.className   = 'btn btn-emerald';
+
+        progressBar.style.width = '100%';
+        progressPct.innerText   = '100%';
+        progressText.innerText  = '🎉 Course complete! Final test submitted.';
+
+    } else if (coursesCompleted) {
+        // Unlocked — ready to take
+        card.classList.remove('locked');
+        badge.innerHTML = '<i class="fas fa-unlock"></i> Ready to Attempt';
+        badge.className = 'badge badge-unlocked';
+        desc.innerText  = 'Your courses are complete! Take the 50-question final test — 20 minutes, mixed from all your selected courses.';
+        btn.innerHTML   = '<i class="fas fa-trophy"></i> Start Final Test';
+        btn.disabled    = false;
+        btn.className   = 'btn btn-emerald';
+
+        progressBar.style.width = '90%';
+        progressPct.innerText   = '90%';
+        progressText.innerText  = 'Almost there! Take the final test to complete your learning path.';
+
+    } else {
+        // Locked
+        card.classList.add('locked');
+    }
+}
+
+function startQuiz() { window.location.href = 'quiz.html'; }
+
+function goToFinalTest() {
+    // Store userId so test_select.html can read it
+    const name = localStorage.getItem('studentName') || 'Guest';
+    localStorage.setItem('userId', name);
+    window.location.href = 'test_select.html';
+}
+
+function logout() {
+    localStorage.removeItem('studentName');
+    window.location.href = 'index.html';
+}
+</script>
+</body>
+</html>

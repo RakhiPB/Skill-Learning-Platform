@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Courses | SkillUp</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg: #f0f4ff;
+            --card: rgba(255,255,255,0.85);
+            --text: #2d3a55;
+            --muted: #7c8aaa;
+            --radius: 24px;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--bg);
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Animated mesh background */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background:
+                radial-gradient(ellipse 700px 500px at 10% 20%, rgba(192,132,252,0.18) 0%, transparent 70%),
+                radial-gradient(ellipse 600px 500px at 90% 80%, rgba(56,189,248,0.16) 0%, transparent 70%),
+                radial-gradient(ellipse 500px 400px at 50% 50%, rgba(244,114,182,0.10) 0%, transparent 70%);
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* Floating blobs */
+        .blob { position: fixed; border-radius: 50%; filter: blur(70px); opacity: 0.28; pointer-events: none; animation: blobDrift 10s ease-in-out infinite; }
+        .b1 { width: 360px; height: 360px; background: #c084fc; top: -100px; left: -80px; animation-delay: 0s; }
+        .b2 { width: 280px; height: 280px; background: #38bdf8; bottom: -80px; right: -60px; animation-delay: 4s; }
+        .b3 { width: 200px; height: 200px; background: #f472b6; top: 50%; right: 5%; animation-delay: 2s; }
+
+        @keyframes blobDrift {
+            0%,100% { transform: translate(0,0) scale(1); }
+            50% { transform: translate(10px,-18px) scale(1.04); }
+        }
+
+        /* Page header */
+        .page-header {
+            position: relative; z-index: 2;
+            text-align: center;
+            padding: 60px 24px 20px;
+        }
+        .page-header .pill {
+            display: inline-flex; align-items: center; gap: 8px;
+            background: rgba(255,255,255,0.7);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(192,132,252,0.3);
+            padding: 6px 20px; border-radius: 30px;
+            font-size: 0.8rem; font-weight: 700; color: #7c3aed;
+            letter-spacing: 0.06em; text-transform: uppercase;
+            margin-bottom: 16px;
+        }
+        .page-header h1 {
+            font-family: 'Nunito', sans-serif;
+            font-size: clamp(2rem, 5vw, 2.8rem);
+            font-weight: 900;
+            color: var(--text);
+            line-height: 1.15;
+            margin-bottom: 10px;
+        }
+        .page-header h1 span {
+            background: linear-gradient(90deg, #c084fc, #818cf8, #38bdf8);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .page-header p {
+            color: var(--muted); font-size: 1.05rem; font-weight: 500;
+            max-width: 420px; margin: 0 auto;
+        }
+
+        /* Grid */
+        .courses-grid {
+            position: relative; z-index: 2;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+            gap: 22px;
+            max-width: 1100px;
+            margin: 40px auto 60px;
+            padding: 0 24px;
+        }
+
+        /* Card */
+        .course-card {
+            background: var(--card);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border-radius: var(--radius);
+            border: 1px solid rgba(255,255,255,0.7);
+            box-shadow: 0 8px 32px rgba(129,140,248,0.10), 0 1px 0 rgba(255,255,255,0.8) inset;
+            overflow: hidden;
+            transition: transform 0.3s cubic-bezier(.34,1.56,.64,1), box-shadow 0.3s;
+            animation: cardIn 0.6s ease both;
+        }
+        .course-card:hover {
+            transform: translateY(-8px) scale(1.01);
+            box-shadow: 0 20px 48px rgba(129,140,248,0.2), 0 1px 0 rgba(255,255,255,0.8) inset;
+        }
+
+        /* Stagger */
+        .course-card:nth-child(1) { animation-delay: 0.05s; }
+        .course-card:nth-child(2) { animation-delay: 0.1s; }
+        .course-card:nth-child(3) { animation-delay: 0.15s; }
+        .course-card:nth-child(4) { animation-delay: 0.2s; }
+        .course-card:nth-child(5) { animation-delay: 0.25s; }
+        .course-card:nth-child(6) { animation-delay: 0.3s; }
+        .course-card:nth-child(7) { animation-delay: 0.35s; }
+
+        @keyframes cardIn {
+            from { opacity: 0; transform: translateY(24px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Card colour bar */
+        .card-bar { height: 5px; width: 100%; }
+        .bar-js   { background: linear-gradient(90deg, #f7df1e, #f0c419); }
+        .bar-py   { background: linear-gradient(90deg, #3776ab, #ffd343); }
+        .bar-java { background: linear-gradient(90deg, #f89820, #e76f00); }
+        .bar-web  { background: linear-gradient(90deg, #e44d26, #f16529, #264de4); }
+        .bar-sql  { background: linear-gradient(90deg, #00758f, #f29111); }
+        .bar-cpp  { background: linear-gradient(90deg, #00599c, #004482); }
+        .bar-sec  { background: linear-gradient(90deg, #e11d48, #9f1239); }
+
+        .card-body { padding: 26px 26px 22px; }
+
+        .card-icon {
+            width: 52px; height: 52px;
+            border-radius: 15px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.5rem;
+            margin-bottom: 16px;
+        }
+        .icon-js   { background: #fefce8; }
+        .icon-py   { background: #eff6ff; }
+        .icon-java { background: #fff7ed; }
+        .icon-web  { background: #fef2f2; }
+        .icon-sql  { background: #f0fdfa; }
+        .icon-cpp  { background: #eff6ff; }
+        .icon-sec  { background: #fff1f2; }
+
+        .card-body h3 {
+            font-family: 'Nunito', sans-serif;
+            font-size: 1.15rem; font-weight: 900;
+            color: var(--text); margin-bottom: 8px;
+        }
+        .card-body p {
+            color: var(--muted); font-size: 0.9rem;
+            line-height: 1.55; margin-bottom: 20px;
+        }
+
+        .card-meta {
+            display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 20px;
+        }
+        .meta-tag {
+            padding: 4px 12px; border-radius: 20px;
+            font-size: 0.75rem; font-weight: 700;
+            background: #f1f5f9; color: #64748b;
+        }
+
+        .btn-enroll {
+            width: 100%; padding: 13px;
+            border: none; border-radius: 14px;
+            font-family: 'Nunito', sans-serif;
+            font-size: 0.95rem; font-weight: 800;
+            cursor: pointer; letter-spacing: 0.02em;
+            transition: transform 0.2s, box-shadow 0.2s, opacity 0.2s;
+            color: #fff;
+        }
+        .btn-enroll:hover { transform: translateY(-2px); opacity: 0.92; box-shadow: 0 8px 22px rgba(0,0,0,0.15); }
+        .btn-enroll:active { transform: scale(0.97); }
+
+        .enroll-js   { background: linear-gradient(135deg, #a78bfa, #818cf8); }
+        .enroll-py   { background: linear-gradient(135deg, #60a5fa, #38bdf8); }
+        .enroll-java { background: linear-gradient(135deg, #fb923c, #f59e0b); }
+        .enroll-web  { background: linear-gradient(135deg, #f472b6, #c084fc); }
+        .enroll-sql  { background: linear-gradient(135deg, #34d399, #06b6d4); }
+        .enroll-cpp  { background: linear-gradient(135deg, #60a5fa, #4f46e5); }
+        .enroll-sec  { background: linear-gradient(135deg, #f87171, #e11d48); }
+
+        /* ── MODAL ── */
+        #enroll-modal {
+            display: none;
+            position: fixed; inset: 0;
+            background: rgba(45,58,85,0.45);
+            backdrop-filter: blur(6px);
+            z-index: 1000;
+            justify-content: center; align-items: center;
+        }
+
+        .modal-content {
+            background: rgba(255,255,255,0.96);
+            backdrop-filter: blur(20px);
+            padding: 40px 36px 32px;
+            border-radius: 28px;
+            width: 360px;
+            max-width: 92vw;
+            text-align: center;
+            box-shadow: 0 24px 64px rgba(129,140,248,0.25);
+            animation: modalPop 0.4s cubic-bezier(.34,1.56,.64,1);
+            position: relative;
+        }
+
+        @keyframes modalPop {
+            from { opacity: 0; transform: scale(0.85) translateY(20px); }
+            to   { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        .modal-icon {
+            width: 60px; height: 60px; border-radius: 18px;
+            background: linear-gradient(135deg, #c084fc, #818cf8);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.6rem; margin: 0 auto 18px;
+        }
+
+        .modal-content h3 {
+            font-family: 'Nunito', sans-serif;
+            font-size: 1.4rem; font-weight: 900;
+            color: var(--text); margin-bottom: 4px;
+        }
+        .modal-course-name {
+            font-size: 0.85rem; font-weight: 700; color: #a78bfa; margin-bottom: 22px;
+        }
+
+        .modal-content input {
+            width: 100%; padding: 13px 16px;
+            margin-bottom: 12px;
+            border: 2px solid #e5e7eb;
+            border-radius: 13px;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 0.95rem; color: var(--text);
+            background: rgba(255,255,255,0.9);
+            outline: none; transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        .modal-content input:focus {
+            border-color: #a78bfa;
+            box-shadow: 0 0 0 4px rgba(167,139,250,0.15);
+        }
+
+        .modal-confirm {
+            width: 100%; padding: 14px;
+            background: linear-gradient(135deg, #c084fc, #818cf8, #38bdf8);
+            color: #fff; border: none; border-radius: 14px;
+            font-family: 'Nunito', sans-serif; font-size: 1rem; font-weight: 800;
+            cursor: pointer; margin-top: 4px;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 6px 20px rgba(167,139,250,0.35);
+        }
+        .modal-confirm:hover { transform: translateY(-2px); box-shadow: 0 10px 28px rgba(167,139,250,0.45); }
+
+        .modal-cancel {
+            background: none; border: none;
+            color: #f43f5e; cursor: pointer;
+            font-family: 'DM Sans', sans-serif; font-size: 0.9rem; font-weight: 600;
+            margin-top: 14px; display: block; width: 100%;
+            transition: opacity 0.2s;
+        }
+        .modal-cancel:hover { opacity: 0.7; }
+
+        .close-x {
+            position: absolute; top: 16px; right: 18px;
+            background: none; border: none;
+            font-size: 1.1rem; color: #9ca3af; cursor: pointer;
+            transition: color 0.2s;
+        }
+        .close-x:hover { color: #f43f5e; }
+    </style>
+</head>
+<body>
+
+<div class="blob b1"></div>
+<div class="blob b2"></div>
+<div class="blob b3"></div>
+
+<header class="page-header">
+    <div class="pill">🎓 SkillUp Academy</div>
+    <h1>Explore Our <span>Courses</span></h1>
+    <p>Pick a track, learn at your pace, and level up your skills.</p>
+</header>
+
+<div class="courses-grid">
+
+    <div class="course-card">
+        <div class="card-bar bar-js"></div>
+        <div class="card-body">
+            <div class="card-icon icon-js">📌</div>
+            <h3>JavaScript Basics</h3>
+            <p>Master the fundamentals of modern web scripting and dynamic UI creation.</p>
+            <div class="card-meta">
+                <span class="meta-tag">Beginner</span>
+                <span class="meta-tag">Web</span>
+            </div>
+            <button class="btn-enroll enroll-js" onclick="openModal('JavaScript')">Enroll Now →</button>
+        </div>
+    </div>
+
+    <div class="course-card">
+        <div class="card-bar bar-py"></div>
+        <div class="card-body">
+            <div class="card-icon icon-py">🐍</div>
+            <h3>Python Mastery</h3>
+            <p>Build robust data pipelines, automation scripts, and web applications.</p>
+            <div class="card-meta">
+                <span class="meta-tag">Beginner</span>
+                <span class="meta-tag">Data</span>
+            </div>
+            <button class="btn-enroll enroll-py" onclick="openModal('Python')">Enroll Now →</button>
+        </div>
+    </div>
+
+    <div class="course-card">
+        <div class="card-bar bar-java"></div>
+        <div class="card-body">
+            <div class="card-icon icon-java">☕</div>
+            <h3>Java Development</h3>
+            <p>Build enterprise-grade backend systems with OOP and Java frameworks.</p>
+            <div class="card-meta">
+                <span class="meta-tag">Intermediate</span>
+                <span class="meta-tag">Backend</span>
+            </div>
+            <button class="btn-enroll enroll-java" onclick="openModal('Java')">Enroll Now →</button>
+        </div>
+    </div>
+
+    <div class="course-card">
+        <div class="card-bar bar-web"></div>
+        <div class="card-body">
+            <div class="card-icon icon-web">🌐</div>
+            <h3>Web Development</h3>
+            <p>Create beautiful, responsive full-stack websites from scratch.</p>
+            <div class="card-meta">
+                <span class="meta-tag">Beginner</span>
+                <span class="meta-tag">Frontend</span>
+            </div>
+            <button class="btn-enroll enroll-web" onclick="openModal('WebDev')">Enroll Now →</button>
+        </div>
+    </div>
+
+    <div class="course-card">
+        <div class="card-bar bar-sql"></div>
+        <div class="card-body">
+            <div class="card-icon icon-sql">🗄️</div>
+            <h3>SQL Databases</h3>
+            <p>Learn to design, manage, and query large-scale relational datasets.</p>
+            <div class="card-meta">
+                <span class="meta-tag">Beginner</span>
+                <span class="meta-tag">Database</span>
+            </div>
+            <button class="btn-enroll enroll-sql" onclick="openModal('SQL')">Enroll Now →</button>
+        </div>
+    </div>
+
+    <div class="course-card">
+        <div class="card-bar bar-cpp"></div>
+        <div class="card-body">
+            <div class="card-icon icon-cpp">⚙️</div>
+            <h3>C++ Programming</h3>
+            <p>Understand memory management and unlock system-level coding power.</p>
+            <div class="card-meta">
+                <span class="meta-tag">Intermediate</span>
+                <span class="meta-tag">Systems</span>
+            </div>
+            <button class="btn-enroll enroll-cpp" onclick="openModal('Cpp')">Enroll Now →</button>
+        </div>
+    </div>
+
+    <div class="course-card">
+        <div class="card-bar bar-sec"></div>
+        <div class="card-body">
+            <div class="card-icon icon-sec">🛡️</div>
+            <h3>Cyber Security</h3>
+            <p>Dive into ethical hacking, network defense, and vulnerability analysis.</p>
+            <div class="card-meta">
+                <span class="meta-tag">Advanced</span>
+                <span class="meta-tag">Security</span>
+            </div>
+            <button class="btn-enroll enroll-sec" onclick="openModal('CyberSecurity')">Enroll Now →</button>
+        </div>
+    </div>
+
+</div>
+
+<div id="enroll-modal">
+    <div class="modal-content">
+        <button class="close-x" onclick="closeModal()">✕</button>
+        <div class="modal-icon">🎓</div>
+        <h3>Enroll Now</h3>
+        <p class="modal-course-name" id="modal-course-label">Course Name</p>
+        <input type="text" id="stu-name" placeholder="Full Name">
+        <input type="email" id="stu-email" placeholder="Email Address">
+        <button class="modal-confirm" onclick="submitEnrollment()">Confirm Enrollment</button>
+        <button class="modal-cancel" onclick="closeModal()">Cancel</button>
+    </div>
+</div>
+
+<script>
+    let currentCourse = "";
+
+    const courseLabels = {
+        JavaScript: "JavaScript Basics",
+        Python: "Python Mastery",
+        Java: "Java Development",
+        WebDev: "Web Development",
+        SQL: "SQL Databases",
+        Cpp: "C++ Programming",
+        CyberSecurity: "Cyber Security"
+    };
+
+    function openModal(courseName) {
+        currentCourse = courseName;
+        document.getElementById('modal-course-label').textContent = courseLabels[courseName] || courseName;
+        document.getElementById('enroll-modal').style.display = 'flex';
+        document.getElementById('stu-name').value = '';
+        document.getElementById('stu-email').value = '';
+    }
+
+    function closeModal() {
+        document.getElementById('enroll-modal').style.display = 'none';
+    }
+
+    function submitEnrollment() {
+        const name = document.getElementById('stu-name').value;
+        const email = document.getElementById('stu-email').value;
+
+        if(name && email) {
+            alert(`Success! ${name}, you have successfully enrolled in ${currentCourse}.`);
+            closeModal();
+            window.location.href = "lesson1.html?course=" + currentCourse;
+        } else {
+            alert("Please fill in both Name and Email.");
+        }
+    }
+
+    // Close modal on backdrop click
+    document.getElementById('enroll-modal').addEventListener('click', function(e) {
+        if (e.target === this) closeModal();
+    });
+</script>
+
+</body>
+</html>
